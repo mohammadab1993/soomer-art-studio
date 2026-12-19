@@ -16,3 +16,6 @@
   </FilesMatch>
 </IfModule>
 Options -Indexes
+
+# never serve repository internals
+RedirectMatch 404 /\.git
