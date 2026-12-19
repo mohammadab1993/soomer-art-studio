@@ -28,7 +28,5 @@ jobs:
           lftp -c "set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:ssl-protect-list true; set ssl:verify-certificate yes; set net:timeout 25; set net:max-retries 3; \
             open -u \"$FTP_USERNAME\" --env-password ftp://cp202.mihankhabar.com; \
             rm -r -f .git; rm -f .ftp-deploy-sync-state.json .nojekyll; \
-            mirror -R --verbose --parallel=4 \
-              --exclude-glob '.git/' --exclude-glob '.git*' --exclude-glob '.github/' --exclude-glob 'src/' --exclude-glob 'i18n/' \
-              --exclude-glob 'test/' --exclude-glob 'fonts/' --exclude-glob 'build.py' --exclude-glob 'README.md' \
-              --exclude-glob '.nojekyll' --exclude-glob '.ftp-deploy-sync-state.json' ./ ./"
+            put -O . index.html .htaccess; \
+            mirror -R --verbose --parallel=4 --ignore-time img img"
