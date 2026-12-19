@@ -8,6 +8,13 @@
 const LANG=(()=>{try{return localStorage.getItem('soomer.lang')==='en'?'en':'fa'}catch(e){return 'fa'}})();
 const IS_EN=LANG==='en';
 document.documentElement.lang=LANG;document.documentElement.dir=IS_EN?'ltr':'rtl';
+/* theme: saved choice, else the system setting */
+const THEME_KEY='soomer.theme';
+const savedTheme=(()=>{try{return localStorage.getItem(THEME_KEY)}catch(e){return null}})();
+const sysDark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(t){document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#151210':'#F6F1EA'}
+applyTheme(savedTheme||(sysDark&&sysDark.matches?'dark':'light'));
+if(sysDark&&sysDark.addEventListener)sysDark.addEventListener('change',e=>{try{if(!localStorage.getItem(THEME_KEY))applyTheme(e.matches?'dark':'light')}catch(_){}});
 const LOC=IS_EN?'en-GB':'fa-IR-u-ca-persian';
 const YR=()=>IS_EN?'2026':'۱۴۰۵';
 

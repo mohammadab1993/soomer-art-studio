@@ -25,4 +25,7 @@ js = js.replace('</script', '<\\/script')
 html = (src/'index.html').read_text().replace('{{FONTS}}', fonts).replace('{{CSS}}', css).replace('{{JS}}', js)
 out = root/'index.html'
 out.write_text(html)
+import shutil
+if (root/'img').exists() and out.parent!=root:
+    shutil.copytree(root/'img', out.parent/'img', dirs_exist_ok=True)
 print(out, round(out.stat().st_size/1024), 'KB')

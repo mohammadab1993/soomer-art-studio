@@ -24,19 +24,31 @@ const tgBtn=(msg,label='ارسال در تلگرام',cls='btn btn-tg')=>`<butto
 
 /* ---------- persistent state ---------- */
 const store={get(k,d){try{const v=localStorage.getItem('soomer.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('soomer.'+k,JSON.stringify(v))}catch(e){}}};
-const S={cart:store.get('cart',[]),wish:store.get('wish',[]),orders:store.get('orders',[]),reqs:store.get('reqs',[]),user:store.get('user',null),coupon:store.get('coupon',null),roomView:store.get('roomView',false)};
+const S={cart:(store.get('cart',[])||[]).filter(x=>x&&byId(x.id)).map(x=>({key:x.key||x.id+'|'+(x.frame||'none'),id:x.id,frame:x.frame||'none',qty:Math.max(1,+(x.qty||x.q)||1)})),wish:store.get('wish',[]),orders:store.get('orders',[]),reqs:store.get('reqs',[]),user:store.get('user',null),coupon:store.get('coupon',null),roomView:store.get('roomView',false)};
 const save=k=>store.set(k,S[k]);
 
-/* ---------- backend hooks (connect to WooCommerce / your API) ---------- */
+/* ---------- site settings ----------
+   formKey: a free Web3Forms access key (web3forms.com → enter the studio's email).
+            When set, every request/order is emailed to the studio automatically and the
+            customer is told "we'll call / message you". Empty = the customer sends it via Telegram.
+   phone:   optional studio phone (e.g. '+989121234567') to show a "call Soomer" button. */
+const CONFIG={formKey:'',phone:''};
+const TYPE_T={custom:'سفارش اختصاصی',consult:'مشاوره',collab:'همکاری',order:'سفارش خرید'};
+
+/* ---------- backend hooks ---------- */
 const API={
-  async submitRequest(type,payload){await wait(900);const code=genCode(type==='custom'?'CU':type==='consult'?'MS':'CO');S.reqs.unshift({code,type,date:Date.now(),stage:0,payload});save('reqs');return {ok:true,code}},
-  async placeOrder(order){await wait(1400);const code=genCode('SM');S.orders.unshift({...order,code,date:Date.now(),stage:1});save('orders');return {ok:true,code}},
+  async submitRequest(type,data){let sent=false;
+    if(CONFIG.formKey){try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:CONFIG.formKey,subject:`سومر · ${TYPE_T[type]||type} · ${data.code||''}`,from_name:'Soomer website',...data})});const j=await r.json();sent=!!j.success}catch(e){sent=false}}
+    else await wait(600);
+    S.reqs.unshift({code:data.code,type,date:Date.now(),sent});S.reqs=S.reqs.slice(0,20);save('reqs');return {ok:true,sent}},
+  async placeOrder(order){await wait(700);const code=genCode('SM');S.orders.unshift({...order,code,date:Date.now(),stage:1});save('orders');return {ok:true,code}},
   async subscribe(email){await wait(500);return {ok:true}},
 };
 function genCode(prefix){return `${prefix}-${String(Date.now()).slice(-5)}${Math.floor(Math.random()*9)}`}
 
 /* ---------- icons ---------- */
 const ICONS={
+moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',sunrise:'<path d="M12 3v6M8.5 6.5 12 3l3.5 3.5M4.9 11.9l1.4 1.4M19.1 11.9l-1.4 1.4M2.5 18h2M19.5 18h2M2.5 21.5h19M16 18a4 4 0 0 0-8 0"/>',sunset:'<path d="M12 9V3M8.5 5.5 12 9l3.5-3.5M4.9 11.9l1.4 1.4M19.1 11.9l-1.4 1.4M2.5 18h2M19.5 18h2M2.5 21.5h19M16 18a4 4 0 0 0-8 0"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
 search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
 heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',arrow:'<path d="M19 12H5M11 6l-6 6 6 6"/>',arrowR:'<path d="M5 12h14M13 6l6 6-6 6"/>',chev:'<path d="m6 9 6 6 6-6"/>',chevL:'<path d="m15 6-6 6 6 6"/>',chevR:'<path d="m9 6 6 6-6 6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
 close:'<path d="M6 6l12 12M18 6 6 18"/>',menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',sort:'<path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3"/>',
@@ -57,7 +69,7 @@ hand:'<path d="m3 11 4-4 5 3 5-3 4 4-9 8z"/><path d="m9 13 2 2M12 12l2 2"/>',inf
 instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"/>',telegram:'<path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/>',linkedin:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/>',
 whatsapp:'<path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'
 };
-const FLIP={arrow:'arrowR',arrowR:'arrow',chevL:'chevR'};
+const FLIP={arrow:'arrowR',arrowR:'arrow',chevL:'chevR',chevR:'chevL'};
 const icon=(n,cls='')=>{if(IS_EN&&FLIP[n])n=FLIP[n];return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true">${ICONS[n]||''}</svg>`};
 const AR=icon('arrow','ar');
 
@@ -70,17 +82,17 @@ function toast(msg,o={}){
 
 /* ---------- shell ---------- */
 function shell(){
-  const catLinks=Object.entries(CATS).map(([k,c])=>{const p=PRODUCTS.find(x=>x.cat===k);return `<a class="mega-cat" href="#/c/${k}"><div class="art-frame">${ART.svg(p)}</div><b>${c.t}</b><span>${c.sub}</span></a>`}).join('');
+  const catLinks=Object.entries(CATS).map(([k,c])=>{const p=PRODUCTS.filter(x=>x.cat===k).sort((a,b)=>b.pop-a.pop)[0];return `<a class="mega-cat" href="#/c/${k}"><div class="art-frame">${ART.svg(p)}</div><b>${c.t}</b><span>${c.sub}</span></a>`}).join('');
   return `
 <a class="skip" href="#app">پرش به محتوا</a>
-<div class="ld" id="intro" aria-hidden="true"><div class="ld-in">${ART.logo()}<div class="ld-name">استودیو هنر سومر</div><div class="ld-bar"><i></i><i></i><i></i></div></div></div>
+<div class="ld" id="intro" aria-hidden="true"><div class="ld-in">${ART.lockup()}<div class="ld-bar"><i></i><i></i><i></i></div></div></div>
 <div class="curtain" id="curtain" aria-hidden="true">${ART.logo()}</div>
 <div class="sprog" id="sprog" aria-hidden="true"></div>
 <a class="tg-fab" href="${TG.url}" target="_blank" rel="noopener" aria-label="پیام به سومر در تلگرام">${icon('telegram')}<span>پیام در تلگرام</span></a>
 ${ART.DEFS}
 <header class="hdr" id="hdr"><div class="wrap hdr-in">
   <button class="icon-btn menu-btn" data-act="menu" aria-label="منو">${icon('menu')}</button>
-  <a class="brand" href="#/" aria-label="استودیو هنر سومر - خانه">${ART.logo()}<span class="bname" data-keep>${IS_EN?'SooMer':'سومر'}</span></a>
+  <a class="brand" href="#/" aria-label="استودیو هنر سومر - خانه">${ART.logo()}${ART.wordmark()}</a>
   <nav class="nav" aria-label="منوی اصلی">
     <div class="has-mega"><button aria-expanded="false" data-act="mega" data-nav="shop">فروشگاه ${icon('chev')}</button>
       <div class="mega"><div class="wrap mega-in">${catLinks}
@@ -93,6 +105,7 @@ ${ART.DEFS}
   </nav>
   <div class="hdr-tools">
     <button class="icon-btn" data-act="search" aria-label="جست‌وجو">${icon('search')}</button>
+    <button class="icon-btn theme-btn" data-act="theme" aria-label="تغییر حالت روشن و تیره">${icon('moon','i-moon')}${icon('sun','i-sun')}</button>
     <button class="lang" data-act="lang" aria-label="${IS_EN?'فارسی':'English'}" data-keep><span class="${IS_EN?'':'on'}">فا</span><span class="${IS_EN?'on':''}">EN</span><i aria-hidden="true"></i></button>
     <a class="icon-btn hide-m" href="#/wishlist" aria-label="علاقه‌مندی‌ها">${icon('heart')}<span class="count" data-count="wish"></span></a>
     <button class="icon-btn" data-act="cart" aria-label="سبد خرید">${icon('bag')}<span class="count" data-count="cart"></span></button>
@@ -101,31 +114,32 @@ ${ART.DEFS}
 
 <main id="app" tabindex="-1"></main>
 
-<footer class="ftr"><div class="wrap">
-  <div class="ftr-top">
-    <div><a class="brand" href="#/">${ART.logo()}<span><b>استودیو هنر سومر</b><small>Art Studio SooMer</small></span></a><p class="ftr-about">جایی که هنر به فضا جان می‌دهد. تولید، عرضه و مشاوره‌ی انتخاب آثار هنری برای خانه‌ها و فضاهای کاری.</p>
-      <div class="socials"><a href="${TG.url}" target="_blank" rel="noopener" aria-label="تلگرام سومر">${icon('telegram')}</a></div></div>
-    <div><h4>فروشگاه</h4><ul>${Object.entries(CATS).map(([k,c])=>`<li><a href="#/c/${k}">${c.t}</a></li>`).join('')}</ul></div>
-    <div><h4>خدمات</h4><ul><li><a href="#/custom">سفارش اختصاصی</a></li><li><a href="#/consult">مشاوره‌ی انتخاب اثر</a></li><li><a href="#/space/home">انتخاب براساس فضا</a></li><li><a href="#/projects">پروژه‌های تجاری</a></li><li><a href="#/track">پیگیری سفارش</a></li></ul></div>
-    <div><h4>سومر</h4><ul><li><a href="#/about">درباره ما</a></li><li><a href="#/collab">همکاری با ما</a></li><li><a href="#/faq">پرسش‌های متداول</a></li><li><a href="#/account">حساب کاربری</a></li></ul></div>
-    <div><h4>ارتباط با سومر</h4><p class="muted" style="font-size:14px">سفارش، مشاوره، پیگیری و همکاری؛ همه‌ی هماهنگی‌ها در تلگرام انجام می‌شود.</p>
-      <a class="tg-pill" href="${TG.url}" target="_blank" rel="noopener">${icon('telegram')}<span><b>پیام در تلگرام</b><small dir="ltr">@${TG.id}</small></span></a></div>
+<footer class="ftr ftr2"><div class="wrap">
+  <div class="ftr-head">
+    <div class="ftr-id"><a class="brand ftr-brand" href="#/" aria-label="استودیو هنر سومر">${ART.lockup()}</a><p class="ftr-about">جایی که هنر به فضا جان می‌دهد.</p></div>
+    <a class="tg-pill" href="${TG.url}" target="_blank" rel="noopener">${icon('telegram')}<span><b>پیام در تلگرام</b><small dir="ltr">@${TG.id}</small></span></a>
   </div>
-  <div class="ftr-bot"><span>© ${YR()} استودیو هنر سومر · soomer.art</span><nav><a href="#/faq">قوانین و مقررات</a><a href="#/faq">حریم خصوصی</a></nav></div>
+  <div class="ftr-cols">
+    <div class="fcol"><button type="button" class="fcol-h" data-act="fcol" aria-expanded="false">فروشگاه<i aria-hidden="true"></i></button><ul>${Object.entries(CATS).map(([k,c])=>`<li><a href="#/c/${k}">${c.t}</a></li>`).join('')}</ul></div>
+    <div class="fcol"><button type="button" class="fcol-h" data-act="fcol" aria-expanded="false">خدمات<i aria-hidden="true"></i></button><ul><li><a href="#/custom">سفارش اختصاصی</a></li><li><a href="#/consult">مشاوره‌ی انتخاب اثر</a></li><li><a href="#/space/home">انتخاب براساس فضا</a></li><li><a href="#/projects">پروژه‌های تجاری</a></li></ul></div>
+    <div class="fcol"><button type="button" class="fcol-h" data-act="fcol" aria-expanded="false">سومر<i aria-hidden="true"></i></button><ul><li><a href="#/about">درباره ما</a></li><li><a href="#/collab">همکاری با ما</a></li><li><a href="#/faq">پرسش‌های متداول</a></li><li><a href="#/wishlist">علاقه‌مندی‌ها</a></li></ul></div>
+  </div>
+  <div class="ftr-bot"><span>© ${YR()} استودیو هنر سومر</span><nav><a href="#/faq">قوانین و مقررات</a><a href="#/faq">حریم خصوصی</a></nav></div>
+  <div class="ftr-mark" aria-hidden="true">${ART.logo()}</div>
 </div></footer>
 
-<nav class="bbar" aria-label="ناوبری موبایل">
-  <a href="#/" data-bnav="home">${icon('home')}خانه</a>
-  <a href="#/shop" data-bnav="shop">${icon('grid')}فروشگاه</a>
-  <a href="#/custom" data-bnav="custom">${icon('brush')}سفارش</a>
-  <a href="#/cart" data-bnav="cart">${icon('bag')}سبد<span class="count" data-count="cart"></span></a>
-  <a href="#/account" data-bnav="account">${icon('user')}حساب</a>
+<nav class="bbar" aria-label="ناوبری موبایل"><i class="bb-ind" aria-hidden="true"></i>
+  <a href="#/" data-bnav="home"><span class="bi">${icon('home')}</span><span class="bl">خانه</span></a>
+  <a href="#/shop" data-bnav="shop"><span class="bi">${icon('grid')}</span><span class="bl">فروشگاه</span></a>
+  <a href="#/custom" data-bnav="custom"><span class="bi">${icon('brush')}</span><span class="bl">سفارش</span></a>
+  <a href="#/cart" data-bnav="cart"><span class="bi">${icon('bag')}<span class="count" data-count="cart"></span></span><span class="bl">سبد</span></a>
+  <a href="#/wishlist" data-bnav="wishlist"><span class="bi">${icon('heart')}<span class="count" data-count="wish"></span></span><span class="bl">علاقه‌مندی</span></a>
 </nav>
 
 <div class="drawer" id="menuDrawer" aria-hidden="true"><div class="scrim" data-act="close-drawers"></div><aside class="panel" role="dialog" aria-label="منو">
-  <div class="panel-hd"><a class="brand" href="#/">${ART.logo()}<span><b>استودیو هنر سومر</b></span></a><button class="icon-btn" data-act="close-drawers" aria-label="بستن">${icon('close')}</button></div>
-  <div class="panel-bd mnav"><div class="mlang"><span>${icon('globe')}زبان</span><button class="lang" data-act="lang" aria-label="${IS_EN?'فارسی':'English'}" data-keep><span class="${IS_EN?'':'on'}">فا</span><span class="${IS_EN?'on':''}">EN</span><i aria-hidden="true"></i></button></div><div class="sub">${Object.entries(CATS).map(([k,c])=>`<a href="#/c/${k}">${c.t}</a>`).join('')}</div>
-    <a href="#/shop">همه‌ی آثار${icon('arrow')}</a><a href="#/space/home">انتخاب براساس فضا${icon('arrow')}</a><a href="#/custom">سفارش اختصاصی${icon('arrow')}</a><a href="#/consult">مشاوره‌ی رایگان${icon('arrow')}</a><a href="#/projects">پروژه‌های تجاری${icon('arrow')}</a><a href="#/wishlist">علاقه‌مندی‌ها${icon('arrow')}</a><a href="#/account">حساب کاربری${icon('arrow')}</a><a href="#/track">پیگیری سفارش${icon('arrow')}</a><a href="#/collab">همکاری با ما${icon('arrow')}</a><a href="#/about">درباره سومر${icon('arrow')}</a><a href="#/faq">پرسش‌های متداول${icon('arrow')}</a></div>
+  <div class="panel-hd"><a class="brand" href="#/" aria-label="استودیو هنر سومر">${ART.logo()}${ART.wordmark()}</a><button class="icon-btn" data-act="close-drawers" aria-label="بستن">${icon('close')}</button></div>
+  <div class="panel-bd mnav"><div class="mlang"><span>${icon('moon')}حالت تیره</span><button class="tswitch" data-act="theme" role="switch" aria-label="حالت تیره"><i></i></button></div><div class="mlang"><span>${icon('globe')}زبان</span><button class="lang" data-act="lang" aria-label="${IS_EN?'فارسی':'English'}" data-keep><span class="${IS_EN?'':'on'}">فا</span><span class="${IS_EN?'on':''}">EN</span><i aria-hidden="true"></i></button></div><div class="sub">${Object.entries(CATS).map(([k,c])=>`<a href="#/c/${k}">${c.t}</a>`).join('')}</div>
+    <a href="#/shop">همه‌ی آثار${icon('arrow')}</a><a href="#/space/home">انتخاب براساس فضا${icon('arrow')}</a><a href="#/custom">سفارش اختصاصی${icon('arrow')}</a><a href="#/consult">مشاوره‌ی رایگان${icon('arrow')}</a><a href="#/projects">پروژه‌های تجاری${icon('arrow')}</a><a href="#/wishlist">علاقه‌مندی‌ها${icon('arrow')}</a><a href="#/collab">همکاری با ما${icon('arrow')}</a><a href="#/about">درباره سومر${icon('arrow')}</a><a href="#/faq">پرسش‌های متداول${icon('arrow')}</a></div>
   <div class="panel-ft"><a class="btn btn-consult btn-block" href="#/consult">${icon('chat')}مشاوره‌ی رایگان انتخاب اثر</a></div>
 </aside></div>
 
@@ -184,9 +198,9 @@ function toggleWish(id,btn){
 /* ---------- search ---------- */
 function runSearch(q){
   const el=$('#qres');const n=norm(q);
-  if(!n){el.innerHTML=`<h4>جست‌وجوهای پرطرفدار</h4><div class="chips">${['کالیگرافی','انتزاعی','مجسمه','مینیمال','هتل','نقش‌برجسته','بنفش'].map(t=>`<button class="chip" data-act="qset" data-q="${t}">${t}</button>`).join('')}</div>
+  if(!n){el.innerHTML=`<h4>جست‌وجوهای پرطرفدار</h4><div class="chips">${['کالیگرافی','آبستره','میکس مدیا','مجسمه','مینیمال','هتل','طلایی'].map(t=>`<button class="chip" data-act="qset" data-q="${t}">${t}</button>`).join('')}</div>
     <h4 style="margin-top:26px">دسته‌بندی‌ها</h4><div class="chips">${Object.entries(CATS).map(([k,c])=>`<a class="chip" href="#/c/${k}">${c.t}</a>`).join('')}${Object.entries(SPACES).map(([k,s])=>`<a class="chip" href="#/space/${k}">${icon('room').replace('<svg','<svg style="width:16px;height:16px"')}${s.t}</a>`).join('')}</div>`;return}
-  const hit=p=>{const h=[p.t,p.style,CATS[p.cat].t,p.tech,p.mat,p.colors.map(c=>COLORS[c].t).join(' '),p.spaces.map(s=>SPACES[s].t).join(' '),p.art.word||''].join(' ');return norm(h).includes(n)||(IS_EN&&norm(T(h)).includes(n))};
+  const hit=p=>{const h=[p.t,p.style,CATS[p.cat].t,p.tech,p.mat,p.colors.map(c=>COLORS[c].t).join(' '),p.spaces.map(s=>SPACES[s].t).join(' '),p.desc].join(' ');return norm(h).includes(n)||(IS_EN&&norm(T(h)).includes(n))};
   const res=PRODUCTS.filter(hit).slice(0,8);
   const cats=Object.entries(CATS).filter(([k,c])=>norm(c.t).includes(n)||(IS_EN&&norm(T(c.t)).includes(n))),sps=Object.entries(SPACES).filter(([k,s])=>norm(s.t).includes(n)||(IS_EN&&norm(T(s.t)).includes(n)));
   el.innerHTML=(cats.length||sps.length?`<h4>دسته‌ها و فضاها</h4><div class="chips" style="margin-bottom:22px">${cats.map(([k,c])=>`<a class="chip" href="#/c/${k}">${c.t}</a>`).join('')}${sps.map(([k,s])=>`<a class="chip" href="#/space/${k}">${s.t}</a>`).join('')}</div>`:'')+
@@ -219,18 +233,24 @@ async function render(){
   if(!page)page=pageNotFound();
   const samePath=current===path;current=path;
   closeLayers();$$('.has-mega.open').forEach(x=>x.classList.remove('open'));
-  const curtain=!samePath&&booted&&!REDUCED;booted=true;
-  if(curtain)await MOTION.cover();
-  app.innerHTML=page.html;TR.node(app);document.title=T((page.title?page.title+' | ':'')+'استودیو هنر سومر');
-  if(!samePath)window.scrollTo({top:0,behavior:'instant'});
-  page.mount&&page.mount(app,q);
-  MOTION.mount(app);observe(app);updateCounts();
-  if(curtain)MOTION.uncover();
+  const animate=!samePath&&booted&&!REDUCED;booted=true;
+  const swap=()=>{app.innerHTML=page.html;TR.node(app);document.title=T((page.title?page.title+' | ':'')+'استودیو هنر سومر');
+    if(!samePath)window.scrollTo({top:0,behavior:'instant'});
+    page.mount&&page.mount(app,q);MOTION.mount(app);observe(app);updateCounts();markImgs(app)};
+  if(animate&&document.startViewTransition){try{document.startViewTransition(swap)}catch(e){swap()}}
+  else{swap();if(animate){app.classList.remove('page-in');void app.offsetWidth;app.classList.add('page-in')}}
   const navKey=path==='/'?'home':(path.startsWith('/space')||path.startsWith('/c/')||path==='/shop'||path.startsWith('/p/'))?'shop':path.slice(1).split('/')[0];
   $$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===navKey));
-  const b=path==='/'?'home':(path.startsWith('/c/')||path==='/shop'||path.startsWith('/p/')||path.startsWith('/space'))?'shop':path==='/custom'?'custom':(path==='/cart'||path==='/checkout')?'cart':(path==='/account'||path==='/wishlist')?'account':'';
+  const b=path==='/'?'home':(path.startsWith('/c/')||path==='/shop'||path.startsWith('/p/')||path.startsWith('/space'))?'shop':path==='/custom'?'custom':(path==='/cart'||path==='/checkout')?'cart':path==='/wishlist'?'wishlist':'';
   $$('[data-bnav]').forEach(a=>a.classList.toggle('on',a.dataset.bnav===b));
+  moveInd();
 }
+
+/* ---------- images: fade in once decoded (shimmer until then) ---------- */
+document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld-ok')},true);
+document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG')t.classList.add('ld-ok','ld-err')},true);
+function markImgs(root=document){$$('img',root).forEach(i=>{if(i.complete&&i.naturalWidth)i.classList.add('ld-ok')})}
+setInterval(()=>markImgs(),2500);
 
 /* ---------- global events ---------- */
 /* Forms never rely on native submission: it is blocked in sandboxed previews/embeds.
@@ -245,6 +265,7 @@ function bindGlobal(){
     const a=t.dataset.act;
     if(a==='mega'){const m=t.parentElement;const o=!m.classList.contains('open');m.classList.toggle('open',o);t.setAttribute('aria-expanded',o)}
     else if(a==='menu'){openLayer($('#menuDrawer'))}
+    else if(a==='theme'){const n=document.documentElement.dataset.theme==='dark'?'light':'dark';const h=document.documentElement;h.classList.add('theme-anim');applyTheme(n);try{localStorage.setItem(THEME_KEY,n)}catch(_){}setTimeout(()=>h.classList.remove('theme-anim'),500)}
     else if(a==='cart'){renderMiniCart();openLayer($('#cartDrawer'))}
     else if(a==='close-drawers'||a==='close-modal'){closeLayers()}
     else if(a==='search'){runSearch('');$('#q').value='';openLayer($('#search'))}
@@ -280,3 +301,23 @@ function boot(){
   if(sw){const c=$('#curtain');c.style.transition='none';c.classList.add('in');void c.offsetWidth;c.style.transition='';$('#intro')?.remove();setTimeout(()=>MOTION.uncover(),450)}
   bindGlobal();updateCounts();MOTION.boot();render();
 }
+
+/* horizontal rail with edge fades + arrow buttons that only show when there is more to scroll */
+function railX(wrap){
+  if(!wrap)return;const sc=wrap.querySelector('.cat-tabs,.rx-track')||wrap.lastElementChild;
+  const upd=()=>{const max=sc.scrollWidth-sc.clientWidth;const pos=Math.abs(sc.scrollLeft);
+    wrap.classList.toggle('can-s',max>2&&pos>2);wrap.classList.toggle('can-e',max>2&&pos<max-2)};
+  sc.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);
+  wrap.querySelectorAll('[data-rx]').forEach(b=>b.addEventListener('click',()=>{const dir=document.documentElement.dir==='rtl'?-1:1;sc.scrollBy({left:dir*(+b.dataset.rx)*sc.clientWidth*.7,behavior:'smooth'})}));
+  const on=sc.querySelector('.on');if(on){const r=on.getBoundingClientRect(),s=sc.getBoundingClientRect();if(r.left<s.left||r.right>s.right)sc.scrollLeft+= (r.left+r.width/2)-(s.left+s.width/2)}
+  upd();setTimeout(upd,400);
+}
+
+/* bottom bar: a pill that glides to the active tab */
+function moveInd(){const bar=document.querySelector('.bbar');if(!bar)return;const ind=bar.querySelector('.bb-ind'),on=bar.querySelector('a.on');
+  if(!on){bar.classList.remove('has-on');return}
+  const br=bar.getBoundingClientRect(),r=on.getBoundingClientRect();if(!br.width)return;
+  ind.style.width=r.width+'px';ind.style.transform=`translateX(${r.left-br.left}px)`;
+  if(!bar.classList.contains('has-on'))requestAnimationFrame(()=>bar.classList.add('has-on'))}
+addEventListener('resize',()=>moveInd());
+document.addEventListener('click',e=>{const h=e.target.closest('[data-act=fcol]');if(!h)return;const c=h.parentElement;const o=!c.classList.contains('open');c.classList.toggle('open',o);h.setAttribute('aria-expanded',o)});
