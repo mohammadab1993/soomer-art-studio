@@ -659,4 +659,4 @@ route(/^\/faq$/,()=>({title:'پرسش‌های متداول',html:`<div class="w
 
 function pageNotFound(){return {title:'صفحه پیدا نشد',html:`<div class="wrap nf"><div class="big">۴۰۴</div><h1 class="h2">این دیوار هنوز خالی است</h1><p class="lead" style="margin:10px auto 24px;max-width:480px">صفحه‌ای که دنبالش بودید پیدا نشد؛ شاید جابه‌جا شده باشد.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-buy" href="#/">بازگشت به خانه</a><a class="btn btn-ghost" href="#/shop">دیدن آثار</a></div></div>`}}
 
-boot();
+loadContent().finally(boot);

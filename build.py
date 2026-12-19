@@ -20,12 +20,29 @@ fonts = "\n".join(
   f"@font-face{{font-family:'{n.split('|')[0]}';font-style:{(n.split('|')+['normal'])[1]};font-display:swap;font-weight:{w};src:url(data:font/woff2;base64,{b64(p)}) format('{fmt}');unicode-range:{u}}}"
   for n, w, p, u, fmt in faces)
 css = (src/'style.css').read_text()
-js = "\n".join((src/f).read_text() for f in ['i18n_dict.js', 'i18n.js', 'data.js', 'art.js', 'app.js', 'motion.js', 'pages.js'])
+js = "\n".join((src/f).read_text() for f in ['i18n_dict.js', 'i18n.js', 'data.js', 'art.js', 'app.js', 'content.js', 'motion.js', 'pages.js'])
 js = js.replace('</script', '<\\/script')
 html = (src/'index.html').read_text().replace('{{FONTS}}', fonts).replace('{{CSS}}', css).replace('{{JS}}', js)
-out = root/'index.html'
+out = (root/'index.html') if (root/'.github').exists() else (root/'dist'/'index.html')
+out.parent.mkdir(exist_ok=True)
 out.write_text(html)
 import shutil
 if (root/'img').exists() and out.parent!=root:
     shutil.copytree(root/'img', out.parent/'img', dirs_exist_ok=True)
 print(out, round(out.stat().st_size/1024), 'KB')
+
+# data for the admin panel, and the admin panel itself
+import subprocess
+data_dir = out.parent / 'data'
+subprocess.run(['node', str(root / 'tools' / 'export_data.js'), str(data_dir)], check=True)
+adm_src = root / 'admin'
+if adm_src.exists():
+    adm_out = out.parent / 'admin'
+    if adm_out.resolve() != adm_src.resolve():
+        shutil.copytree(adm_src, adm_out, dirs_exist_ok=True, ignore=shutil.ignore_patterns('_private', '*.tmp'))
+    # the first owner password is never stored in the repo: locally it comes from tools/seed_hash.txt (git-ignored),
+    # on the host the deploy job fills it from the ADMIN_PASSWORD secret
+    seed_file = root / 'tools' / 'seed_hash.txt'
+    if seed_file.exists() and adm_out.resolve() != adm_src.resolve():
+        lib = adm_out / 'lib.php'
+        lib.write_text(lib.read_text().replace('__SEED_HASH__', seed_file.read_text().strip()))

@@ -1,5 +1,5 @@
 # Soomer — cache static files, compress text
-DirectoryIndex index.html
+DirectoryIndex index.html index.php
 
 # always use https (certificate renewal checks under /.well-known stay on http)
 <IfModule mod_rewrite.c>

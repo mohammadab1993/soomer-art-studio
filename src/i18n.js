@@ -19,30 +19,38 @@ const LOC=IS_EN?'en-GB':'fa-IR-u-ca-persian';
 const YR=()=>IS_EN?'2026':'۱۴۰۵';
 
 const TR=(()=>{
-  const dict=I18N_EN,keys=Object.keys(dict).filter(k=>k&&dict[k]!==undefined).sort((a,b)=>b.length-a.length);
+  /* English: the built-in dictionary plus admin edits. Persian: admin edits only (original text → new text). */
+  let dict=IS_EN?Object.assign({},I18N_EN):{};
+  let keys=[];const sortKeys=()=>{keys=Object.keys(dict).filter(k=>k&&dict[k]!==undefined&&dict[k]!==k).sort((a,b)=>b.length-a.length)};sortKeys();
+  let active=IS_EN;
+  function extend(fa,en){const add=IS_EN?en:fa;let n=0;for(const k in add){const v=add[k];if(k&&typeof v==='string'&&v.trim()){dict[k.trim()]=v;n++}}if(n){sortKeys();active=true;if(started)node(document.body)}}
+  let started=false;
   const FAR=/[؀-ۿ]/,isL=c=>/[؀-ۿ‌]/.test(c);
   const missing=new Set(),ATTRS=['placeholder','aria-label','title','alt'];
   const tidy=s=>s.replace(/«/g,'“').replace(/»/g,'”').replace(/،/g,',').replace(/؛/g,';').replace(/؟/g,'?').replace(/‌/g,'')
     .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٬/g,',').replace(/٫/g,'.').replace(/[ \t]+([.,;:!?])/g,'$1').replace(/ {2,}/g,' ');
+  const fin=s=>IS_EN?tidy(s):s;
   function str(s){
-    if(!IS_EN||!s||!FAR.test(s))return s;
+    if(!active||!s||!FAR.test(s))return s;
     const t=s.trim();
-    if(dict[t]!==undefined)return tidy(s.replace(t,dict[t]));
+    if(dict[t]!==undefined)return fin(s.replace(t,dict[t]));
     let out=s;
     for(const k of keys){
       if(out.length<k.length)continue;let i=out.indexOf(k);
       while(i>-1){const b=out[i-1],a=out[i+k.length];
         if((!b||!isL(b)||!isL(k[0]))&&(!a||!isL(a)||!isL(k[k.length-1]))){out=out.slice(0,i)+dict[k]+out.slice(i+k.length);i=out.indexOf(k,i+dict[k].length)}else i=out.indexOf(k,i+1)}
-      if(!FAR.test(out))break;
+      if(IS_EN&&!FAR.test(out))break;
     }
+    if(!IS_EN)return out;
     out=tidy(out);if(FAR.test(out))missing.add(t);return out;
   }
   const skip=el=>el&&el.closest&&el.closest('.cg,[data-keep],noscript');
   const skipT=el=>el&&el.closest&&el.closest('.cg,[data-keep],noscript,script,style,textarea');
-  function txt(n){const v=n.nodeValue;if(!v||!/[؀-ۿ]/.test(v)||skipT(n.parentElement))return;const t=str(v);if(t!==v)n.nodeValue=t}
-  function attrs(el){if(!el.getAttribute)return;for(const a of ATTRS){const v=el.getAttribute(a);if(v&&FAR.test(v)){const t=str(v);if(t!==v)el.setAttribute(a,t)}}}
+  const doneT=new WeakMap(),doneA=new WeakMap();
+  function txt(n){const v=n.nodeValue;if(!v||!/[؀-ۿ]/.test(v)||doneT.get(n)===v||skipT(n.parentElement))return;const t=str(v);if(t!==v){doneT.set(n,t);n.nodeValue=t}}
+  function attrs(el){if(!el.getAttribute)return;let m=doneA.get(el);for(const a of ATTRS){const v=el.getAttribute(a);if(v&&FAR.test(v)&&!(m&&m[a]===v)){const t=str(v);if(t!==v){if(!m){m={};doneA.set(el,m)}m[a]=t;el.setAttribute(a,t)}}}}
   function node(root){
-    if(!IS_EN||!root)return;
+    if(!active||!root)return;
     if(root.nodeType===3)return txt(root);
     if(root.nodeType!==1||skip(root))return;
     attrs(root);
@@ -50,11 +58,12 @@ const TR=(()=>{
     let n;while((n=w.nextNode()))n.nodeType===3?txt(n):attrs(n);
   }
   function start(){
-    if(!IS_EN)return;node(document.body);
+    started=true;if(!active&&!IS_EN){/* Persian without edits: nothing to do until extend() */}
+    node(document.body);
     new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(node);else if(m.type==='characterData')txt(m.target);else attrs(m.target)}})
       .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
   }
-  return {str,node,start,missing};
+  return {str,node,start,missing,extend};
 })();
 const T=s=>TR.str(s);
 function switchLang(){

@@ -3359,30 +3359,38 @@ const LOC=IS_EN?'en-GB':'fa-IR-u-ca-persian';
 const YR=()=>IS_EN?'2026':'۱۴۰۵';
 
 const TR=(()=>{
-  const dict=I18N_EN,keys=Object.keys(dict).filter(k=>k&&dict[k]!==undefined).sort((a,b)=>b.length-a.length);
+  /* English: the built-in dictionary plus admin edits. Persian: admin edits only (original text → new text). */
+  let dict=IS_EN?Object.assign({},I18N_EN):{};
+  let keys=[];const sortKeys=()=>{keys=Object.keys(dict).filter(k=>k&&dict[k]!==undefined&&dict[k]!==k).sort((a,b)=>b.length-a.length)};sortKeys();
+  let active=IS_EN;
+  function extend(fa,en){const add=IS_EN?en:fa;let n=0;for(const k in add){const v=add[k];if(k&&typeof v==='string'&&v.trim()){dict[k.trim()]=v;n++}}if(n){sortKeys();active=true;if(started)node(document.body)}}
+  let started=false;
   const FAR=/[؀-ۿ]/,isL=c=>/[؀-ۿ‌]/.test(c);
   const missing=new Set(),ATTRS=['placeholder','aria-label','title','alt'];
   const tidy=s=>s.replace(/«/g,'“').replace(/»/g,'”').replace(/،/g,',').replace(/؛/g,';').replace(/؟/g,'?').replace(/‌/g,'')
     .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٬/g,',').replace(/٫/g,'.').replace(/[ \t]+([.,;:!?])/g,'$1').replace(/ {2,}/g,' ');
+  const fin=s=>IS_EN?tidy(s):s;
   function str(s){
-    if(!IS_EN||!s||!FAR.test(s))return s;
+    if(!active||!s||!FAR.test(s))return s;
     const t=s.trim();
-    if(dict[t]!==undefined)return tidy(s.replace(t,dict[t]));
+    if(dict[t]!==undefined)return fin(s.replace(t,dict[t]));
     let out=s;
     for(const k of keys){
       if(out.length<k.length)continue;let i=out.indexOf(k);
       while(i>-1){const b=out[i-1],a=out[i+k.length];
         if((!b||!isL(b)||!isL(k[0]))&&(!a||!isL(a)||!isL(k[k.length-1]))){out=out.slice(0,i)+dict[k]+out.slice(i+k.length);i=out.indexOf(k,i+dict[k].length)}else i=out.indexOf(k,i+1)}
-      if(!FAR.test(out))break;
+      if(IS_EN&&!FAR.test(out))break;
     }
+    if(!IS_EN)return out;
     out=tidy(out);if(FAR.test(out))missing.add(t);return out;
   }
   const skip=el=>el&&el.closest&&el.closest('.cg,[data-keep],noscript');
   const skipT=el=>el&&el.closest&&el.closest('.cg,[data-keep],noscript,script,style,textarea');
-  function txt(n){const v=n.nodeValue;if(!v||!/[؀-ۿ]/.test(v)||skipT(n.parentElement))return;const t=str(v);if(t!==v)n.nodeValue=t}
-  function attrs(el){if(!el.getAttribute)return;for(const a of ATTRS){const v=el.getAttribute(a);if(v&&FAR.test(v)){const t=str(v);if(t!==v)el.setAttribute(a,t)}}}
+  const doneT=new WeakMap(),doneA=new WeakMap();
+  function txt(n){const v=n.nodeValue;if(!v||!/[؀-ۿ]/.test(v)||doneT.get(n)===v||skipT(n.parentElement))return;const t=str(v);if(t!==v){doneT.set(n,t);n.nodeValue=t}}
+  function attrs(el){if(!el.getAttribute)return;let m=doneA.get(el);for(const a of ATTRS){const v=el.getAttribute(a);if(v&&FAR.test(v)&&!(m&&m[a]===v)){const t=str(v);if(t!==v){if(!m){m={};doneA.set(el,m)}m[a]=t;el.setAttribute(a,t)}}}}
   function node(root){
-    if(!IS_EN||!root)return;
+    if(!active||!root)return;
     if(root.nodeType===3)return txt(root);
     if(root.nodeType!==1||skip(root))return;
     attrs(root);
@@ -3390,11 +3398,12 @@ const TR=(()=>{
     let n;while((n=w.nextNode()))n.nodeType===3?txt(n):attrs(n);
   }
   function start(){
-    if(!IS_EN)return;node(document.body);
+    started=true;if(!active&&!IS_EN){/* Persian without edits: nothing to do until extend() */}
+    node(document.body);
     new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')m.addedNodes.forEach(node);else if(m.type==='characterData')txt(m.target);else attrs(m.target)}})
       .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
   }
-  return {str,node,start,missing};
+  return {str,node,start,missing,extend};
 })();
 const T=s=>TR.str(s);
 function switchLang(){
@@ -4119,6 +4128,52 @@ function moveInd(){const bar=document.querySelector('.bbar');if(!bar)return;cons
   if(!bar.classList.contains('has-on'))requestAnimationFrame(()=>bar.classList.add('has-on'))}
 addEventListener('resize',()=>moveInd());
 document.addEventListener('click',e=>{const h=e.target.closest('[data-act=fcol]');if(!h)return;const c=h.parentElement;const o=!c.classList.contains('open');c.classList.toggle('open',o);h.setAttribute('aria-expanded',o)});
+
+/* =========================================================
+   SOOMER — Editable content
+   The admin panel (/admin) publishes data/site.json. At start-up it is
+   merged over the built-in catalogue: products, categories, settings and
+   text overrides (Persian and English). Without that file the built-in
+   content is used as is.
+   ========================================================= */
+const CONTENT={loaded:false};
+function normProduct(o,i){
+  const p=Object.assign({colors:[],spaces:[],price:0,stock:1,pop:50,kind:'original',year:''},o);
+  p.w=+p.w||100;p.h=+p.h||100;p.price=+p.price||0;p.stock=+p.stock||0;p.pop=+p.pop||0;
+  if(!p.ar)p.ar=p.obj?1:+(p.w/p.h).toFixed(3);
+  if(!p.imgS)p.imgS=p.img;
+  if(p.mocks&&typeof p.mocks==='object'){for(const k in p.mocks)if(!p.mocks[k])delete p.mocks[k]}
+  if(p.mocks&&!Object.keys(p.mocks).length)delete p.mocks;
+  if(p.obj){delete p.mocks;p.room=p.room||null}
+  else if(p.mocks){const first=p.spaces.find(s=>p.mocks[s])||Object.keys(p.mocks)[0];p.room=p.mocks[first];
+    p.spots=p.spots||{};p.spaces.forEach(s=>{if(!p.spots[s]&&p.mocks[s]&&/img\/works\//.test(p.mocks[s]))p.spots[s]=SCENE_SPOT[s==='hotel'?(p.ar>.9?'hotel1':'hotel2'):s]})}
+  else p.room=null;
+  if(!p.roomS)p.roomS=p.room;
+  p.order=i;p.orient=p.obj?null:(Math.abs(p.w-p.h)<6?'q':(p.w>p.h?'l':'p'));const m=Math.max(p.w,p.h);p.size=m<=60?'s':(m<=120?'m':'l');
+  return p;
+}
+function applyContent(c){
+  if(!c||typeof c!=='object')return;
+  const s=c.settings||{};
+  if(s.telegram){TG.id=String(s.telegram).replace(/^@/,'');TG.url='https://t.me/'+TG.id}
+  if(s.phone!==undefined)CONFIG.phone=s.phone;
+  if(s.formKey!==undefined)CONFIG.formKey=s.formKey;
+  if(c.cats&&typeof c.cats==='object')for(const k in c.cats){CATS[k]=Object.assign(CATS[k]||{icon:'grid'},c.cats[k])}
+  if(Array.isArray(c.products)&&c.products.length){
+    const list=c.products.filter(p=>p&&p.id&&p.img&&!p.hidden&&CATS[p.cat]);
+    if(list.length){PRODUCTS.length=0;list.forEach((p,i)=>PRODUCTS.push(normProduct(p,i)));
+      STYLES.length=0;[...new Set(PRODUCTS.map(p=>p.style).filter(Boolean))].forEach(x=>STYLES.push(x))}
+  }
+  if(c.text)TR.extend(c.text.fa||{},c.text.en||{});
+  CONTENT.loaded=true;
+}
+function loadContent(){
+  if(location.protocol==='file:')return Promise.resolve();
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null;
+  const t=setTimeout(()=>ctl&&ctl.abort(),3500);
+  return fetch('data/site.json?v='+Date.now(),{cache:'no-store',signal:ctl&&ctl.signal})
+    .then(r=>r.ok?r.json():null).then(applyContent).catch(()=>{}).finally(()=>clearTimeout(t));
+}
 
 /* =========================================================
    SOOMER — Motion & interactive art layer
@@ -4939,7 +4994,7 @@ route(/^\/faq$/,()=>({title:'پرسش‌های متداول',html:`<div class="w
 
 function pageNotFound(){return {title:'صفحه پیدا نشد',html:`<div class="wrap nf"><div class="big">۴۰۴</div><h1 class="h2">این دیوار هنوز خالی است</h1><p class="lead" style="margin:10px auto 24px;max-width:480px">صفحه‌ای که دنبالش بودید پیدا نشد؛ شاید جابه‌جا شده باشد.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-buy" href="#/">بازگشت به خانه</a><a class="btn btn-ghost" href="#/shop">دیدن آثار</a></div></div>`}}
 
-boot();
+loadContent().finally(boot);
 
 </script>
 </body>
