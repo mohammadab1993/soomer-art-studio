@@ -1421,4 +1421,10 @@ const I18N_EN={
 "طرح و قیمت را برای تأیید می‌فرستیم": "We send the design and price for approval",
 "اثر با دست در استودیو ساخته می‌شود": "The piece is handmade in the studio",
 "بسته‌بندی هنری و ارسال بیمه‌شده": "Art-grade packing and insured delivery",
+"هنر دست‌ساز برای حال‌وهوای خانه و محل کارتان.": "Handmade art for the mood of your home and workplace.",
+"با ابعاد، رنگ و طرح دلخواه شما.": "In the size, colours and design you want.",
+"آثار موجود با قیمت مناسب، آماده‌ی ارسال.": "Available works at fair prices, ready to ship.",
+"کدام سبک را دوست دارید؟": "Which style do you like?",
+"چیدمان بر اساس محیط": "Styling by space",
+"برای کدام محیط، چه اثری مناسب است؟": "Which piece suits which space?",
 };

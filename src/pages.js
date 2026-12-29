@@ -91,7 +91,7 @@ route(/^\/$/,()=>{
     <div class="hero-copy">
       <span class="eyebrow"><i></i>استودیو هنر سومر</span>
       <h1 class="display"><span>از روح هنر</span><span>تا <em>جان فضا</em></span></h1>
-      <p class="lead">هنر دست‌ساز برای خانه و فضای کار؛ آماده یا سفارشی، برای دیوار شما.</p>
+      <p class="lead">هنر دست‌ساز برای حال‌وهوای خانه و محل کارتان.</p>
       <div class="hero-alt"><a class="link link-violet" href="#/custom">سفارش اثر اختصاصی ${icon('arrow')}</a><a class="link link-yellow" href="#/consult">مشاوره‌ی رایگان انتخاب ${icon('arrow')}</a></div>
     </div>
     <div class="hero-stage gold" aria-roledescription="carousel" aria-label="آثار منتخب">
@@ -108,36 +108,30 @@ route(/^\/$/,()=>{
   </div></section>
 
   <section class="sec-sm paths-sec"><div class="wrap"><div class="paths">${[
-      ['p-buy','#/shop','ab1','فروشگاه','خرید آثار آماده','آثار موجود با قیمت شفاف، آماده‌ی ارسال.','ورود به فروشگاه'],
-      ['p-custom','#/custom','mx1','ساخت اختصاصی','سفارش اثر اختصاصی','اثری با ابعاد و رنگ فضای شما.','شروع سفارش'],
-      ['p-consult','#/consult','ab3','رایگان','مشاوره‌ی انتخاب اثر','عکس فضا را بفرستید، ما پیشنهاد می‌دهیم.','رزرو مشاوره']
+      ['p-custom','#/custom','mx1','ساخت اختصاصی','سفارش اثر اختصاصی','با ابعاد، رنگ و طرح دلخواه شما.','شروع سفارش'],
+      ['p-consult','#/consult','ab3','رایگان','مشاوره‌ی انتخاب اثر','عکس فضا را بفرستید، ما پیشنهاد می‌دهیم.','رزرو مشاوره'],
+      ['p-buy','#/shop','ab1','فروشگاه','خرید آثار آماده','آثار موجود با قیمت مناسب، آماده‌ی ارسال.','ورود به فروشگاه']
     ].map(([c,h,id,k,t,d,go])=>`<a class="path ${c} reveal" href="${h}"><span class="pt-txt"><span class="pt-k">${k}</span><b class="pt-t">${t}</b><span class="pt-d">${d}</span><span class="pt-go">${go}${icon('chevL')}</span></span><span class="pt-art" aria-hidden="true"><img src="${byId(id).imgS}" alt="" loading="lazy" decoding="async"></span></a>`).join('')}</div></div></section>
 
   <section class="sec-sm cats-sec"><div class="wrap">
-    ${head('دسته‌بندی آثار','هر هنر، یک زبان برای فضا','',`<div class="cs-head-acts"><a class="link" href="#/shop">همه‌ی آثار ${icon('arrow')}</a><div class="rail-nav"><button type="button" data-cs="-1" aria-label="قبلی">${icon('arrowR')}</button><button type="button" data-cs="1" aria-label="بعدی">${icon('arrow')}</button></div></div>`)}
+    ${head('دسته‌بندی آثار','کدام سبک را دوست دارید؟','',`<div class="cs-head-acts"><a class="link" href="#/shop">همه‌ی آثار ${icon('arrow')}</a><div class="rail-nav"><button type="button" data-cs="-1" aria-label="قبلی">${icon('arrowR')}</button><button type="button" data-cs="1" aria-label="بعدی">${icon('arrow')}</button></div></div>`)}
     <div class="cslider reveal" id="catSlider" aria-roledescription="carousel" aria-label="دسته‌بندی آثار"><div class="cs-track">${[0,1].map(r=>catOrder.map(k=>{const p=catCover(k);return `<a class="cs-card" href="#/c/${k}"${r?' aria-hidden="true" tabindex="-1"':''}><span class="cs-img">${ART.svg(p)}</span><span class="cs-n">${fa(cnt(k))} اثر</span><span class="cs-cap"><b>${CATS[k].t}</b><small>${CATS[k].sub}</small></span></a>`}).join('')).join('')}</div></div>
   </div></section>
 
   <section class="sec space-sec" style="background:var(--paper-2)"><div class="wrap">
-    <div class="sec-head center reveal"><div><span class="eyebrow v"><i></i>انتخاب براساس فضا</span><h2 class="h2">برای هر فضا، انتخابی الهام‌بخش</h2><p class="lead" style="margin-top:8px">ببینید هر اثر در کدام فضا بهتر می‌نشیند.</p></div></div>
+    <div class="sec-head center reveal"><div><h2 class="h2">چیدمان بر اساس محیط</h2><p class="lead" style="margin-top:8px">برای کدام محیط، چه اثری مناسب است؟</p></div></div>
     <div class="space-tabs" role="tablist" aria-label="فضاها">${Object.entries(SPACES).map(([k,s],i)=>`<button role="tab" aria-selected="${i===0}" data-space="${k}"><span class="si">${icon(s.icon)}</span><span><b>${s.t}</b><small>${s.sub}</small></span></button>`).join('')}</div>
     <div class="space-wrap"><div class="space-scene reveal-img" id="spaceScene"></div><div class="space-list" id="spaceList"></div></div>
   </div></section>
 
-  <section class="sec-sm"><div class="wrap"><div class="cx4 reveal">
-    <div class="cx4-body">
-      <span class="eyebrow"><i></i>سفارش اختصاصی</span>
-      <h2 class="cx4-h">اثری که فقط برای دیوار شما ساخته می‌شود</h2>
-      <p class="cx4-lead">ابعاد، رنگ و حال‌وهوای اثر را شما تعیین می‌کنید؛ ما طرح اولیه را می‌فرستیم و بعد از تأیید شما، اثر با دست ساخته می‌شود.</p>
-      <ul class="cx4-facts">${[['ruler','ابعاد و رنگ دلخواه'],['eye','طرح اولیه پیش از ساخت'],['shield','پرداخت بعد از تأیید طرح']].map(([ic,t])=>`<li>${icon(ic)}<span>${t}</span></li>`).join('')}</ul>
-      <div class="cx4-acts"><a class="btn btn-lg cx4-btn" href="#/custom">${icon('brush')}شروع سفارش اختصاصی</a><a class="cx4-link" href="#/consult">مشاوره‌ی رایگان ${icon('chevL')}</a></div>
+  <section class="sec-sm"><div class="wrap"><div class="ax cx5 reveal">
+    <div class="ax-body">
+      <span class="eyebrow v"><i></i>سفارش اختصاصی</span>
+      <h2 class="ax-h">اثری که فقط برای دیوار شما ساخته می‌شود</h2>
+      <p class="ax-lead">از ایده تا نصب</p>
+      <div class="ax-cta"><a class="btn" href="#/custom">${icon('brush')}شروع سفارش اختصاصی</a></div>
     </div>
-    <figure class="cx4-art" aria-hidden="true">
-      <span class="cx4-room">${ART.room(byId('an3'),'cafe',{big:1})}</span>
-      <span class="cx4-sketch"><img src="img/works/an3-sketch.webp" alt="" loading="lazy" decoding="async"><small>طرح اولیه</small></span>
-      <span class="cx4-final">${icon('check')}<span><b>${byId('an3').t}</b><small>اثر نهایی روی دیوار</small></span></span>
-    </figure>
-    <ol class="cx4-steps">${[['درخواست','ابعاد، رنگ و عکس فضا را بفرستید'],['طرح اولیه','طرح و قیمت را برای تأیید می‌فرستیم'],['ساخت','اثر با دست در استودیو ساخته می‌شود'],['ارسال و نصب','بسته‌بندی هنری و ارسال بیمه‌شده']].map(([t,d],i)=>`<li><span class="no">${fa(i+1)}</span><b>${t}</b><small>${d}</small></li>`).join('')}</ol>
+    <ol class="ax-feats cx5-steps">${[['chat','درخواست','ابعاد، رنگ و عکس فضا را بفرستید'],['pen','طرح اولیه','طرح و قیمت را برای تأیید می‌فرستیم'],['hand','ساخت','اثر با دست در استودیو ساخته می‌شود'],['truck','نصب','بسته‌بندی هنری و ارسال بیمه‌شده']].map(([ic,t,d],i)=>`<li><span class="ic">${icon(ic)}</span><span><b><em>${fa(i+1)}</em>${t}</b><small>${d}</small></span></li>`).join('')}</ol>
   </div></div></section>
 
   ${expoHTML(['an2','ca3','ab1','mx2','an3','ca2','sc2','ab3','mx3','ca1','an1','mx1'])}`,

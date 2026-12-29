@@ -2274,3 +2274,18 @@ html[data-theme=dark] .cx4-btn{--fg:#1F1A17}
 }
 /* architecture block on the projects page */
 .pj-hero+.arch-sec{padding-top:0}
+
+/* custom order — light card with step icons (like the project services block) */
+.ax.cx5{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:center;padding:var(--f6) var(--f7)}
+.cx5 .ax-body{padding-block:0}
+.cx5 .ax-h{font-size:clamp(26px,2.4vw,36px);line-height:1.3}
+html[lang=en] .cx5 .ax-h{font-size:clamp(34px,3.2vw,52px)}
+.cx5 .ax-lead{margin-bottom:var(--f5);font-size:17px;font-weight:700;color:var(--violet-ink)}
+.cx5 .ax-cta .btn svg{width:18px;height:18px}
+.cx5-steps{margin:0;padding:var(--f5);border-radius:var(--r-lg);background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px var(--line);gap:var(--f5) var(--f6)}
+.cx5-steps b em{font-style:normal;color:var(--violet-ink);margin-inline-end:6px;font-weight:800}
+html[data-theme=dark] .cx5-steps{background:rgba(255,255,255,.03)}
+html[data-theme=dark] .cx5 .ax-lead{color:#A69EF5}
+html[data-theme=dark] .cx5-steps b em{color:#A69EF5}
+@media (max-width:1180px){.ax.cx5{grid-template-columns:1fr;padding:var(--f6);gap:var(--f5)}.cx5 .ax-body{order:0;padding:0}}
+@media (max-width:560px){.ax.cx5{padding:var(--f5) var(--f4)}.cx5-steps{padding:var(--f4)}}
