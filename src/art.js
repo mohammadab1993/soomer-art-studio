@@ -180,7 +180,7 @@ const ART = (() => {
   }
   /* artwork on a mat (gallery presentation) */
   function matted(p,frame,big){
-    if(p.img)return `<div class="ph-mat${p.obj?' obj':''}">${ph(big?p.img:p.imgS,'ph-art')}</div>`;
+    if(p.img)return `<div class="ph-mat${p.obj?' obj':''}${p.cut?' cut':''}">${ph(big?p.img:p.imgS,'ph-art')}</div>`;
     if(is3D(p))return svg(p);
     const b=build(p),[W,H]=b.vb,pad=Math.max(W,H)*.22,VW=W+pad*2,VH=H+pad*2;const S=Math.max(VW,VH);const ox=(S-W)/2,oy=(S-H)/2;
     const fr=frame&&frame!=='none'?FRAMES.find(f=>f.id===frame):null;const ft=fr?Math.max(W,H)*.035:0;

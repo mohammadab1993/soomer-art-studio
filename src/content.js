@@ -15,7 +15,7 @@ function normProduct(o,i){
   if(p.mocks&&!Object.keys(p.mocks).length)delete p.mocks;
   if(p.obj){delete p.mocks;p.room=p.room||null}
   else if(p.mocks){const first=p.spaces.find(s=>p.mocks[s])||Object.keys(p.mocks)[0];p.room=p.mocks[first];
-    p.spots=p.spots||{};p.spaces.forEach(s=>{if(!p.spots[s]&&p.mocks[s]&&/img\/works\//.test(p.mocks[s]))p.spots[s]=SCENE_SPOT[s==='hotel'?(p.ar>.9?'hotel1':'hotel2'):s]})}
+    const sp=p.spots||{};p.spots={};p.spaces.forEach(s=>{if(p.mocks[s]&&/img\/works\//.test(p.mocks[s]))p.spots[s]=sp[s]||SCENE_SPOT[s==='hotel'?(p.ar>.9?'hotel1':'hotel2'):s]})}
   else p.room=null;
   if(!p.roomS)p.roomS=p.room;
   p.order=i;p.orient=p.obj?null:(Math.abs(p.w-p.h)<6?'q':(p.w>p.h?'l':'p'));const m=Math.max(p.w,p.h);p.size=m<=60?'s':(m<=120?'m':'l');
@@ -29,7 +29,10 @@ function applyContent(c){
   if(s.formKey!==undefined)CONFIG.formKey=s.formKey;
   if(c.cats&&typeof c.cats==='object')for(const k in c.cats){CATS[k]=Object.assign(CATS[k]||{icon:'grid'},c.cats[k])}
   if(Array.isArray(c.products)&&c.products.length){
-    const list=c.products.filter(p=>p&&p.id&&p.img&&!p.hidden&&CATS[p.cat]);
+    // works added to the built-in catalogue after the last publish are kept, unless the admin removed them
+    const seen=new Set(c.products.map(p=>p&&p.id)),removed=new Set(Array.isArray(c.removed)?c.removed:[]);
+    const fresh=PRODUCTS.filter(p=>!seen.has(p.id)&&!removed.has(p.id));
+    const list=c.products.filter(p=>p&&p.id&&p.img&&!p.hidden&&CATS[p.cat]).concat(fresh);
     if(list.length){PRODUCTS.length=0;list.forEach((p,i)=>PRODUCTS.push(normProduct(p,i)));
       STYLES.length=0;[...new Set(PRODUCTS.map(p=>p.style).filter(Boolean))].forEach(x=>STYLES.push(x))}
   }

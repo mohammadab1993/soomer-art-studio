@@ -98,15 +98,17 @@ switch ($a) {
         foreach (['t' => 160, 'cat' => 40, 'style' => 60, 'kind' => 20, 'tech' => 200, 'mat' => 200, 'year' => 20, 'badge' => 10, 'desc' => 2000, 'img' => 300, 'imgS' => 300, 'room' => 300, 'roomS' => 300] as $k => $max)
           if (isset($p[$k]) && is_string($p[$k]) && $p[$k] !== '') $q[$k] = mb_substr(trim($p[$k]), 0, $max);
         foreach (['w', 'h', 'd', 'ar', 'price', 'stock', 'pop'] as $k) if (isset($p[$k]) && is_numeric($p[$k])) $q[$k] = $p[$k] + 0;
-        foreach (['obj', 'hidden'] as $k) if (!empty($p[$k])) $q[$k] = 1;
+        foreach (['obj', 'hidden', 'cut'] as $k) if (!empty($p[$k])) $q[$k] = 1;
         foreach (['colors', 'spaces'] as $k) $q[$k] = array_values(array_filter(array_map('strval', is_array($p[$k] ?? null) ? $p[$k] : []), fn($v) => preg_match('/^[a-z0-9]+$/', $v)));
         if (!empty($p['mocks']) && is_array($p['mocks'])) { $m = []; foreach ($p['mocks'] as $s => $url) if (preg_match('/^[a-z]+$/', $s) && is_string($url) && $url !== '') $m[$s] = mb_substr($url, 0, 300); if ($m) $q['mocks'] = $m; }
         foreach (['img', 'imgS', 'room', 'roomS'] as $k) if (isset($q[$k]) && !preg_match('#^(img|uploads)/[\w\-./]+$#', $q[$k])) unset($q[$k]);
         if (isset($q['mocks'])) foreach ($q['mocks'] as $s => $url) if (!preg_match('#^(img|uploads)/[\w\-./]+$#', $url)) unset($q['mocks'][$s]);
+        if (!empty($p['spots']) && is_array($p['spots'])) { $sp = []; foreach ($p['spots'] as $s => $xy) if (preg_match('/^[a-z0-9]+$/', $s) && is_array($xy) && count($xy) === 2 && is_numeric($xy[0]) && is_numeric($xy[1])) $sp[$s] = [round($xy[0] + 0, 1), round($xy[1] + 0, 1)]; if ($sp) $q['spots'] = $sp; }
         if (empty($q['img'])) continue;
         $clean[] = $q;
       }
-      $c['products'] = $clean; $what = 'آثار فروشگاه را به‌روز کرد (' . count($clean) . ' اثر)';
+      $c['products'] = $clean;
+      $c['removed'] = array_values(array_diff(default_ids()[0], array_keys($ids))); $what = 'آثار فروشگاه را به‌روز کرد (' . count($clean) . ' اثر)';
     } elseif ($section === 'cats') {
       if (!is_array($data)) fail('داده‌ی نامعتبر');
       $clean = [];
@@ -116,7 +118,7 @@ switch ($a) {
                       'ez' => mb_substr(trim($v['ez'] ?? $v['t']), 0, 60), 'icon' => preg_replace('/[^a-z]/', '', $v['icon'] ?? 'grid') ?: 'grid'];
       }
       if (!$clean) fail('دست‌کم یک دسته لازم است.');
-      $c['cats'] = $clean; $what = 'دسته‌بندی‌ها را به‌روز کرد';
+      $c['cats'] = $clean; $c['removedCats'] = array_values(array_diff(default_ids()[1], array_keys($clean))); $what = 'دسته‌بندی‌ها را به‌روز کرد';
     } elseif ($section === 'text') {
       $clean = ['fa' => [], 'en' => []];
       foreach (['fa', 'en'] as $l) foreach ((array)($data[$l] ?? []) as $k => $v)

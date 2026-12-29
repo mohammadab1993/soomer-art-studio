@@ -1203,6 +1203,7 @@ img.art{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ph-mat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:13% 14% 15%;background:radial-gradient(120% 90% at 72% 12%,#F7F1E8 0%,#ECE3D6 62%,#E5DACB 100%)}
 .ph-mat .ph-art{display:block;max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 1px 2px rgba(30,20,10,.2),0 24px 36px -18px rgba(40,25,10,.5),0 8px 14px -8px rgba(40,25,10,.2);transition:transform 1s var(--ease)}
 .ph-mat.obj{padding:5%}
+.ph-mat.cut .ph-art{box-shadow:none;filter:drop-shadow(0 1px 1px rgba(30,20,10,.25)) drop-shadow(0 18px 16px rgba(40,25,10,.28))}
 .ph-mat.obj .ph-art{box-shadow:none;mix-blend-mode:multiply;max-height:100%}
 .pcard:hover .ph-mat .ph-art,.cat-card:hover img.art,.mega-cat:hover img.art{transform:scale(1.04)}
 .cat-card img.art,.mega-cat img.art,.cat-pick img.art{transition:transform 1.2s var(--ease)}
@@ -1360,6 +1361,8 @@ html[dir=rtl] .spiral{transform:scaleX(-1)}
 .cat-grid{grid-template-columns:repeat(4,1fr);grid-template-rows:none;gap:var(--f4)}
 .cat-card{aspect-ratio:1;min-height:0;border-radius:var(--r-lg)}
 .cat-card:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+/* 7 categories: the last row holds two wide cards */
+.cat-grid .cat-card:nth-child(6):nth-last-child(2),.cat-grid .cat-card:nth-child(7):last-child{grid-column:span 2;aspect-ratio:2.05}
 .cat-card::before{content:"";position:absolute;inset:38.2% 0 0;z-index:1;background:linear-gradient(to top,rgba(20,15,12,.78),rgba(20,15,12,0));pointer-events:none}
 .cat-card .cap{inset-inline:0;bottom:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;padding:var(--f5);color:#fff;z-index:2}
 .cat-card .cap b{font-size:clamp(17px,1.5vw,21px)}
@@ -1466,6 +1469,7 @@ html[lang=en] .cx-steps .n{font-family:'Instrument Serif',serif}
 @media (max-width:760px){
   .cat-grid{grid-template-columns:1fr 1fr}
   .cat-card:first-child{grid-column:1/-1;grid-row:auto;aspect-ratio:1}
+  .cat-grid .cat-card:nth-child(6):nth-last-child(2),.cat-grid .cat-card:nth-child(7):last-child{grid-column:auto;aspect-ratio:1}
   .more-cats{grid-template-columns:1fr 1fr}
   .cx-steps{grid-template-columns:1fr}
 }
@@ -1649,6 +1653,7 @@ html[data-theme=dark] .hero h1 em::after,html[data-theme=dark] mark{color:inheri
 /* artwork mats: a dim gallery wall for paintings; objects keep a light plinth */
 html[data-theme=dark] .ph-mat{background:radial-gradient(120% 90% at 72% 12%,#2C2520 0%,#1F1A16 70%)}
 html[data-theme=dark] .ph-mat .ph-art{box-shadow:0 1px 2px rgba(0,0,0,.5),0 24px 36px -18px rgba(0,0,0,.8)}
+html[data-theme=dark] .ph-mat.cut .ph-art{box-shadow:none;filter:drop-shadow(0 18px 16px rgba(0,0,0,.6))}
 html[data-theme=dark] .ph-mat.obj,html[data-theme=dark] .g-main .ph-mat.obj{background:radial-gradient(120% 90% at 72% 12%,#F1EBE3 0%,#DED5C9 75%)}
 html[data-theme=dark] .g-main .ph-mat:not(.obj){background:radial-gradient(120% 90% at 72% 12%,#2C2520 0%,#1F1A16 70%)}
 html[data-theme=dark] .ph-detail{background:var(--sand)}

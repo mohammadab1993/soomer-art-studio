@@ -143,9 +143,22 @@ function content(): array {
   $s = read_json(site_json(), null);
   $meta = $d['meta'] ?? [];
   if (!$s) return $d + ['meta' => $meta];
+  $defProducts = $d['products']; $defCats = $d['cats'];
   foreach (['settings', 'cats', 'products', 'text'] as $k) if (isset($s[$k])) $d[$k] = $s[$k];
+  // works and categories added to the built-in catalogue after the last publish, unless an admin removed them
+  $d['removed'] = array_values(array_filter((array)($s['removed'] ?? []), 'is_string'));
+  $d['removedCats'] = array_values(array_filter((array)($s['removedCats'] ?? []), 'is_string'));
+  if (isset($s['products'])) {
+    $seen = array_flip(array_map(fn($p) => $p['id'] ?? '', $d['products']));
+    foreach ($defProducts as $p) if (!isset($seen[$p['id']]) && !in_array($p['id'], $d['removed'], true)) $d['products'][] = $p;
+  }
+  if (isset($s['cats'])) foreach ($defCats as $k => $v) if (!isset($d['cats'][$k]) && !in_array($k, $d['removedCats'], true)) $d['cats'][$k] = $v;
   $d['meta'] = $meta; $d['updated'] = $s['updated'] ?? 0; $d['updatedBy'] = $s['updatedBy'] ?? '';
   return $d;
+}
+function default_ids(): array {
+  $d = read_json(default_json(), ['products' => [], 'cats' => []]);
+  return [array_map(fn($p) => $p['id'], $d['products'] ?? []), array_keys($d['cats'] ?? [])];
 }
 function publish(array $c, array $u, string $what): void {
   if (!is_dir(dirname(site_json()))) @mkdir(dirname(site_json()), 0755, true);

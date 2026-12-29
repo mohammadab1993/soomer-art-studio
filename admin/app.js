@@ -29,7 +29,7 @@ const I={
   arrow:'<path d="M19 12H5M12 19l-7-7 7-7"/>'
 };
 const ic=(n,attr='')=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${attr}>${I[n]||''}</svg>`;
-const SITE_ICONS=['brush','grid','pen','layers','cube','vase','sparkle','frame','image','hand','eye','sofa'];
+const SITE_ICONS=['brush','grid','pen','layers','cube','vase','sparkle','frame','sunrise','image','hand','eye','sofa'];
 
 const S={csrf:'',user:null,roles:{},content:null,strings:null,dirty:false,media:null};
 const can=p=>!!S.user&&S.user.perms.includes(p);

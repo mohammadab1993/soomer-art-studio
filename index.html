@@ -1230,6 +1230,7 @@ img.art{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ph-mat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:13% 14% 15%;background:radial-gradient(120% 90% at 72% 12%,#F7F1E8 0%,#ECE3D6 62%,#E5DACB 100%)}
 .ph-mat .ph-art{display:block;max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 1px 2px rgba(30,20,10,.2),0 24px 36px -18px rgba(40,25,10,.5),0 8px 14px -8px rgba(40,25,10,.2);transition:transform 1s var(--ease)}
 .ph-mat.obj{padding:5%}
+.ph-mat.cut .ph-art{box-shadow:none;filter:drop-shadow(0 1px 1px rgba(30,20,10,.25)) drop-shadow(0 18px 16px rgba(40,25,10,.28))}
 .ph-mat.obj .ph-art{box-shadow:none;mix-blend-mode:multiply;max-height:100%}
 .pcard:hover .ph-mat .ph-art,.cat-card:hover img.art,.mega-cat:hover img.art{transform:scale(1.04)}
 .cat-card img.art,.mega-cat img.art,.cat-pick img.art{transition:transform 1.2s var(--ease)}
@@ -1387,6 +1388,8 @@ html[dir=rtl] .spiral{transform:scaleX(-1)}
 .cat-grid{grid-template-columns:repeat(4,1fr);grid-template-rows:none;gap:var(--f4)}
 .cat-card{aspect-ratio:1;min-height:0;border-radius:var(--r-lg)}
 .cat-card:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+/* 7 categories: the last row holds two wide cards */
+.cat-grid .cat-card:nth-child(6):nth-last-child(2),.cat-grid .cat-card:nth-child(7):last-child{grid-column:span 2;aspect-ratio:2.05}
 .cat-card::before{content:"";position:absolute;inset:38.2% 0 0;z-index:1;background:linear-gradient(to top,rgba(20,15,12,.78),rgba(20,15,12,0));pointer-events:none}
 .cat-card .cap{inset-inline:0;bottom:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;padding:var(--f5);color:#fff;z-index:2}
 .cat-card .cap b{font-size:clamp(17px,1.5vw,21px)}
@@ -1493,6 +1496,7 @@ html[lang=en] .cx-steps .n{font-family:'Instrument Serif',serif}
 @media (max-width:760px){
   .cat-grid{grid-template-columns:1fr 1fr}
   .cat-card:first-child{grid-column:1/-1;grid-row:auto;aspect-ratio:1}
+  .cat-grid .cat-card:nth-child(6):nth-last-child(2),.cat-grid .cat-card:nth-child(7):last-child{grid-column:auto;aspect-ratio:1}
   .more-cats{grid-template-columns:1fr 1fr}
   .cx-steps{grid-template-columns:1fr}
 }
@@ -1676,6 +1680,7 @@ html[data-theme=dark] .hero h1 em::after,html[data-theme=dark] mark{color:inheri
 /* artwork mats: a dim gallery wall for paintings; objects keep a light plinth */
 html[data-theme=dark] .ph-mat{background:radial-gradient(120% 90% at 72% 12%,#2C2520 0%,#1F1A16 70%)}
 html[data-theme=dark] .ph-mat .ph-art{box-shadow:0 1px 2px rgba(0,0,0,.5),0 24px 36px -18px rgba(0,0,0,.8)}
+html[data-theme=dark] .ph-mat.cut .ph-art{box-shadow:none;filter:drop-shadow(0 18px 16px rgba(0,0,0,.6))}
 html[data-theme=dark] .ph-mat.obj,html[data-theme=dark] .g-main .ph-mat.obj{background:radial-gradient(120% 90% at 72% 12%,#F1EBE3 0%,#DED5C9 75%)}
 html[data-theme=dark] .g-main .ph-mat:not(.obj){background:radial-gradient(120% 90% at 72% 12%,#2C2520 0%,#1F1A16 70%)}
 html[data-theme=dark] .ph-detail{background:var(--sand)}
@@ -3335,7 +3340,273 @@ const I18N_EN={
 "آبستره‌ی": "abstract",
 "میکس مدیای": "mixed-media",
 "میکس مدیا · ": "Mixed media · ",
-"آثار دست‌ساز": "Handmade works"
+"آثار دست‌ساز": "Handmade works",
+"نقش‌برجسته «دو نیمه»": "Relief “Two Halves”",
+"دو نیم‌رخ برجسته در خاکستری و آجری که در سکوت به هم نگاه می‌کنند.": "Two raised profiles in grey and terracotta, facing each other in silence.",
+"افزودن نقش‌برجسته «دو نیمه» به سبد": "Add Relief “Two Halves” to cart",
+"نقش‌برجسته «دو نیمه» | استودیو هنر سومر": "Relief “Two Halves” | Art Studio Soomer",
+"نقش‌برجسته «دو نیمه» روی دیوار گالری": "Relief “Two Halves” on a gallery wall",
+"نقش‌برجسته «موج سیاه»": "Relief “Black Wave”",
+"منحنی‌های سیاه و کرم که با نور مایل، سایه‌های نرمی روی سطح می‌اندازند.": "Black and cream curves that cast soft shadows when the light comes in at an angle.",
+"افزودن نقش‌برجسته «موج سیاه» به سبد": "Add Relief “Black Wave” to cart",
+"نقش‌برجسته «موج سیاه» | استودیو هنر سومر": "Relief “Black Wave” | Art Studio Soomer",
+"نقش‌برجسته «موج سیاه» روی دیوار گالری": "Relief “Black Wave” on a gallery wall",
+"نقش‌برجسته «برگ کاهگلی»": "Relief “Clay Leaf”",
+"فرم برگی بزرگ در رنگ کاهگل با شیارهای ظریف دستی؛ گرم، آرام و طبیعی.": "A large leaf form in clay tones with fine hand-cut grooves; warm, calm and natural.",
+"افزودن نقش‌برجسته «برگ کاهگلی» به سبد": "Add Relief “Clay Leaf” to cart",
+"نقش‌برجسته «برگ کاهگلی» | استودیو هنر سومر": "Relief “Clay Leaf” | Art Studio Soomer",
+"نقش‌برجسته «برگ کاهگلی» روی دیوار گالری": "Relief “Clay Leaf” on a gallery wall",
+"مجموعه‌ی «هشت‌گانه»": "Set “Octet”",
+"هشت قاب کوچک از دایره و نیم‌دایره در کرم و خاکستری؛ مجموعه‌ای که یک دیوار کامل را می‌سازد.": "Eight small frames of circles and half-circles in cream and grey; a set that fills a whole wall.",
+"افزودن مجموعه‌ی «هشت‌گانه» به سبد": "Add Set “Octet” to cart",
+"مجموعه‌ی «هشت‌گانه» | استودیو هنر سومر": "Set “Octet” | Art Studio Soomer",
+"مجموعه‌ی «هشت‌گانه» روی دیوار گالری": "Set “Octet” on a gallery wall",
+"مجموعه‌ی «طاق‌های شنی»": "Set “Sand Arches”",
+"چهار قاب با طاق‌ها و خطوط موازی در رنگ‌های شنی و قهوه‌ای؛ آرام و معمارانه.": "Four frames of arches and parallel lines in sand and brown; calm and architectural.",
+"افزودن مجموعه‌ی «طاق‌های شنی» به سبد": "Add Set “Sand Arches” to cart",
+"مجموعه‌ی «طاق‌های شنی» | استودیو هنر سومر": "Set “Sand Arches” | Art Studio Soomer",
+"مجموعه‌ی «طاق‌های شنی» روی دیوار گالری": "Set “Sand Arches” on a gallery wall",
+"مجموعه‌ی «سه‌گانه‌ی بافت»": "Set “Texture Triptych”",
+"سه پنل با بافت‌های زبر و نرم در زیتونی و کرم؛ برای پشت کاناپه یا تخت.": "Three panels of rough and smooth textures in olive and cream; for above a sofa or bed.",
+"افزودن مجموعه‌ی «سه‌گانه‌ی بافت» به سبد": "Add Set “Texture Triptych” to cart",
+"مجموعه‌ی «سه‌گانه‌ی بافت» | استودیو هنر سومر": "Set “Texture Triptych” | Art Studio Soomer",
+"مجموعه‌ی «سه‌گانه‌ی بافت» روی دیوار گالری": "Set “Texture Triptych” on a gallery wall",
+"نقش‌برجسته «کوه سنگی»": "Relief “Stone Mount”",
+"قطعه‌های سنگی روی هم، مثل کوهی کوچک در قاب سفید؛ مجسمه‌ای برای دیوار.": "Stone pieces stacked like a small mountain in a white frame; a sculpture for the wall.",
+"افزودن نقش‌برجسته «کوه سنگی» به سبد": "Add Relief “Stone Mount” to cart",
+"نقش‌برجسته «کوه سنگی» | استودیو هنر سومر": "Relief “Stone Mount” | Art Studio Soomer",
+"نقش‌برجسته «کوه سنگی» روی دیوار گالری": "Relief “Stone Mount” on a gallery wall",
+"نقش‌برجسته «افق سیاه»": "Relief “Black Horizon”",
+"نقش‌برجسته‌ی عریض تمام‌مشکی؛ فرم‌ها فقط با نور و سایه دیده می‌شوند.": "A wide all-black relief whose forms appear only through light and shadow.",
+"افزودن نقش‌برجسته «افق سیاه» به سبد": "Add Relief “Black Horizon” to cart",
+"نقش‌برجسته «افق سیاه» | استودیو هنر سومر": "Relief “Black Horizon” | Art Studio Soomer",
+"نقش‌برجسته «افق سیاه» روی دیوار گالری": "Relief “Black Horizon” on a gallery wall",
+"نقش‌برجسته «چین‌های سپید»": "Relief “White Folds”",
+"لایه‌های سفید که مثل پارچه روی هم چین خورده‌اند؛ روشن، تمیز و پرسایه.": "White layers folded over each other like fabric; bright, clean and full of shadow.",
+"افزودن نقش‌برجسته «چین‌های سپید» به سبد": "Add Relief “White Folds” to cart",
+"نقش‌برجسته «چین‌های سپید» | استودیو هنر سومر": "Relief “White Folds” | Art Studio Soomer",
+"نقش‌برجسته «چین‌های سپید» روی دیوار گالری": "Relief “White Folds” on a gallery wall",
+"نقش‌برجسته «کتیبه‌ی شب»": "Relief “Night Inscription”",
+"نشانه‌های هندسی برجسته روی زمینه‌ی تیره، مثل کتیبه‌ای از یک شهر قدیمی.": "Raised geometric signs on a dark ground, like an inscription from an ancient city.",
+"افزودن نقش‌برجسته «کتیبه‌ی شب» به سبد": "Add Relief “Night Inscription” to cart",
+"نقش‌برجسته «کتیبه‌ی شب» | استودیو هنر سومر": "Relief “Night Inscription” | Art Studio Soomer",
+"نقش‌برجسته «کتیبه‌ی شب» روی دیوار گالری": "Relief “Night Inscription” on a gallery wall",
+"نقش‌برجسته «ماه سبز»": "Relief “Green Moon”",
+"دایره‌ای سبز تیره که روی زمینه‌ی کرم و طلایی طلوع می‌کند.": "A deep green circle rising over a cream and golden ground.",
+"افزودن نقش‌برجسته «ماه سبز» به سبد": "Add Relief “Green Moon” to cart",
+"نقش‌برجسته «ماه سبز» | استودیو هنر سومر": "Relief “Green Moon” | Art Studio Soomer",
+"نقش‌برجسته «ماه سبز» روی دیوار گالری": "Relief “Green Moon” on a gallery wall",
+"نقش‌برجسته «سایه‌ی بنفش»": "Relief “Violet Shadow”",
+"صفحه‌های بنفش تیره که در هم فرو رفته‌اند؛ مرموز و آرام.": "Dark violet planes sinking into each other; mysterious and calm.",
+"افزودن نقش‌برجسته «سایه‌ی بنفش» به سبد": "Add Relief “Violet Shadow” to cart",
+"نقش‌برجسته «سایه‌ی بنفش» | استودیو هنر سومر": "Relief “Violet Shadow” | Art Studio Soomer",
+"نقش‌برجسته «سایه‌ی بنفش» روی دیوار گالری": "Relief “Violet Shadow” on a gallery wall",
+"نقش‌برجسته «دروازه‌ی زنگار»": "Relief “Rust Gate”",
+"طاق، دایره و مستطیل در زنگاری و آبی دودی؛ مثل نمایی از یک بنای قدیمی.": "Arch, circle and rectangle in rust and smoky blue, like the facade of an old building.",
+"افزودن نقش‌برجسته «دروازه‌ی زنگار» به سبد": "Add Relief “Rust Gate” to cart",
+"نقش‌برجسته «دروازه‌ی زنگار» | استودیو هنر سومر": "Relief “Rust Gate” | Art Studio Soomer",
+"نقش‌برجسته «دروازه‌ی زنگار» روی دیوار گالری": "Relief “Rust Gate” on a gallery wall",
+"نقش‌برجسته «حلقه‌ها»": "Relief “Rings”",
+"حلقه‌های مشکی روی زمینه‌ی شیاردار سفید؛ گرافیکی و پرحرکت.": "Black rings on a white grooved ground; graphic and full of movement.",
+"افزودن نقش‌برجسته «حلقه‌ها» به سبد": "Add Relief “Rings” to cart",
+"نقش‌برجسته «حلقه‌ها» | استودیو هنر سومر": "Relief “Rings” | Art Studio Soomer",
+"نقش‌برجسته «حلقه‌ها» روی دیوار گالری": "Relief “Rings” on a gallery wall",
+"کالیگرافی «رقص سفید»": "Calligraphy “White Dance”",
+"نوارهای سفید حروف که روی زمینه‌ی سرمه‌ای می‌چرخند.": "White ribbons of letters swirling over a navy ground.",
+"افزودن کالیگرافی «رقص سفید» به سبد": "Add Calligraphy “White Dance” to cart",
+"کالیگرافی «رقص سفید» | استودیو هنر سومر": "Calligraphy “White Dance” | Art Studio Soomer",
+"کالیگرافی «رقص سفید» روی دیوار گالری": "Calligraphy “White Dance” on a gallery wall",
+"کالیگرافی «آویز»": "Calligraphy “Pendant”",
+"مربعی از خط مشکی که از یک رشته روی زمینه‌ی قرمز آویزان است.": "A square of black script hanging from a single thread on a red ground.",
+"افزودن کالیگرافی «آویز» به سبد": "Add Calligraphy “Pendant” to cart",
+"کالیگرافی «آویز» | استودیو هنر سومر": "Calligraphy “Pendant” | Art Studio Soomer",
+"کالیگرافی «آویز» روی دیوار گالری": "Calligraphy “Pendant” on a gallery wall",
+"کالیگرافی «مدار سبز»": "Calligraphy “Green Orbit”",
+"بوم گرد با خطوط سبز و طلایی و ستونی از تذهیب در میانه.": "A round canvas of green and gold script with a column of illumination at its centre.",
+"افزودن کالیگرافی «مدار سبز» به سبد": "Add Calligraphy “Green Orbit” to cart",
+"کالیگرافی «مدار سبز» | استودیو هنر سومر": "Calligraphy “Green Orbit” | Art Studio Soomer",
+"کالیگرافی «مدار سبز» روی دیوار گالری": "Calligraphy “Green Orbit” on a gallery wall",
+"کالیگرافی «خورشید سیاه»": "Calligraphy “Black Sun”",
+"دایره‌ی سیاه و ستونی از خط نقره‌ای روی زمینه‌ی قرمز.": "A black circle and a column of silver script on a red ground.",
+"افزودن کالیگرافی «خورشید سیاه» به سبد": "Add Calligraphy “Black Sun” to cart",
+"کالیگرافی «خورشید سیاه» | استودیو هنر سومر": "Calligraphy “Black Sun” | Art Studio Soomer",
+"کالیگرافی «خورشید سیاه» روی دیوار گالری": "Calligraphy “Black Sun” on a gallery wall",
+"کالیگرافی «مدار آبی»": "Calligraphy “Blue Orbit”",
+"بوم گرد پر از حروف آبی برجسته؛ عمیق مثل آسمان شب.": "A round canvas filled with raised blue letters; as deep as the night sky.",
+"افزودن کالیگرافی «مدار آبی» به سبد": "Add Calligraphy “Blue Orbit” to cart",
+"کالیگرافی «مدار آبی» | استودیو هنر سومر": "Calligraphy “Blue Orbit” | Art Studio Soomer",
+"کالیگرافی «مدار آبی» روی دیوار گالری": "Calligraphy “Blue Orbit” on a gallery wall",
+"کالیگرافی «سطر طلایی»": "Calligraphy “Golden Line”",
+"یک سطر خوشنویسی روی زمینه‌ی کرم و طلایی؛ عریض و آرام.": "A single line of calligraphy on a cream and golden ground; wide and calm.",
+"افزودن کالیگرافی «سطر طلایی» به سبد": "Add Calligraphy “Golden Line” to cart",
+"کالیگرافی «سطر طلایی» | استودیو هنر سومر": "Calligraphy “Golden Line” | Art Studio Soomer",
+"کالیگرافی «سطر طلایی» روی دیوار گالری": "Calligraphy “Golden Line” on a gallery wall",
+"کالیگرافی «گره»": "Calligraphy “Knot”",
+"حروف سفید درهم‌گره‌خورده روی زمینه‌ی سبز تیره و پرنقش.": "White letters knotted together on a dark, patterned green ground.",
+"افزودن کالیگرافی «گره» به سبد": "Add Calligraphy “Knot” to cart",
+"کالیگرافی «گره» | استودیو هنر سومر": "Calligraphy “Knot” | Art Studio Soomer",
+"کالیگرافی «گره» روی دیوار گالری": "Calligraphy “Knot” on a gallery wall",
+"کالیگرافی «مربع طلایی»": "Calligraphy “Golden Square”",
+"مربعی از حروف طلایی روی زمینه‌ی سیاه و پرنقش؛ باشکوه و گرم.": "A square of golden letters on a black patterned ground; grand and warm.",
+"افزودن کالیگرافی «مربع طلایی» به سبد": "Add Calligraphy “Golden Square” to cart",
+"کالیگرافی «مربع طلایی» | استودیو هنر سومر": "Calligraphy “Golden Square” | Art Studio Soomer",
+"کالیگرافی «مربع طلایی» روی دیوار گالری": "Calligraphy “Golden Square” on a gallery wall",
+"کالیگرافی «هلال»": "Calligraphy “Crescent”",
+"هلالی از حروف طلایی روی زمینه‌ی سبز تیره.": "A crescent of golden letters on a deep green ground.",
+"افزودن کالیگرافی «هلال» به سبد": "Add Calligraphy “Crescent” to cart",
+"کالیگرافی «هلال» | استودیو هنر سومر": "Calligraphy “Crescent” | Art Studio Soomer",
+"کالیگرافی «هلال» روی دیوار گالری": "Calligraphy “Crescent” on a gallery wall",
+"کالیگرافی «شمسه»": "Calligraphy “Shamseh”",
+"دایره‌های طلایی خط که مثل شمسه روی زمینه‌ی قرمز می‌درخشند.": "Golden rings of script shining like a sunburst on a red ground.",
+"افزودن کالیگرافی «شمسه» به سبد": "Add Calligraphy “Shamseh” to cart",
+"کالیگرافی «شمسه» | استودیو هنر سومر": "Calligraphy “Shamseh” | Art Studio Soomer",
+"کالیگرافی «شمسه» روی دیوار گالری": "Calligraphy “Shamseh” on a gallery wall",
+"کالیگرافی «جوهر»": "Calligraphy “Ink”",
+"حروف درشت سرمه‌ای روی زمینه‌ی سفید؛ جسور و پرتحرک.": "Large navy letters on a white ground; bold and full of energy.",
+"افزودن کالیگرافی «جوهر» به سبد": "Add Calligraphy “Ink” to cart",
+"کالیگرافی «جوهر» | استودیو هنر سومر": "Calligraphy “Ink” | Art Studio Soomer",
+"کالیگرافی «جوهر» روی دیوار گالری": "Calligraphy “Ink” on a gallery wall",
+"کالیگرافی «باران طلا»": "Calligraphy “Golden Rain”",
+"ستون‌های خط طلایی که مثل باران روی زمینه‌ی قهوه‌ای تیره می‌بارند.": "Columns of golden script falling like rain on a dark brown ground.",
+"افزودن کالیگرافی «باران طلا» به سبد": "Add Calligraphy “Golden Rain” to cart",
+"کالیگرافی «باران طلا» | استودیو هنر سومر": "Calligraphy “Golden Rain” | Art Studio Soomer",
+"کالیگرافی «باران طلا» روی دیوار گالری": "Calligraphy “Golden Rain” on a gallery wall",
+"کالیگرافی «خورشید نارنج»": "Calligraphy “Orange Sun”",
+"دایره‌ای از خط نارنجی روی زمینه‌ی تیره و پرنقش.": "A circle of orange script on a dark patterned ground.",
+"افزودن کالیگرافی «خورشید نارنج» به سبد": "Add Calligraphy “Orange Sun” to cart",
+"کالیگرافی «خورشید نارنج» | استودیو هنر سومر": "Calligraphy “Orange Sun” | Art Studio Soomer",
+"کالیگرافی «خورشید نارنج» روی دیوار گالری": "Calligraphy “Orange Sun” on a gallery wall",
+"کالیگرافی «باغ»": "Calligraphy “Garden”",
+"قابی از خط طلایی روی زمینه‌ی سبز؛ مثل کتیبه‌ای در دل باغ.": "A panel of golden script on a green ground, like an inscription in a garden.",
+"افزودن کالیگرافی «باغ» به سبد": "Add Calligraphy “Garden” to cart",
+"کالیگرافی «باغ» | استودیو هنر سومر": "Calligraphy “Garden” | Art Studio Soomer",
+"کالیگرافی «باغ» روی دیوار گالری": "Calligraphy “Garden” on a gallery wall",
+"تابلوی «پیکره‌ی طلایی»": "Painting “Golden Figure”",
+"پیکره‌ای هندسی در سرمه‌ای، خاکستری و طلایی؛ مدرن و باوقار.": "A geometric figure in navy, grey and gold; modern and dignified.",
+"افزودن تابلوی «پیکره‌ی طلایی» به سبد": "Add Painting “Golden Figure” to cart",
+"تابلوی «پیکره‌ی طلایی» | استودیو هنر سومر": "Painting “Golden Figure” | Art Studio Soomer",
+"تابلوی «پیکره‌ی طلایی» روی دیوار گالری": "Painting “Golden Figure” on a gallery wall",
+"تابلوی «شعله»": "Painting “Flame”",
+"قرمز و سیاه با ضربه‌های جسور کاردک و رگه‌ای از نور.": "Red and black in bold knife strokes, with a streak of light.",
+"افزودن تابلوی «شعله» به سبد": "Add Painting “Flame” to cart",
+"تابلوی «شعله» | استودیو هنر سومر": "Painting “Flame” | Art Studio Soomer",
+"تابلوی «شعله» روی دیوار گالری": "Painting “Flame” on a gallery wall",
+"تابلوی «زیتون»": "Painting “Olive”",
+"لایه‌های زیتونی، کرم و نارنجی؛ آرام و پرجزئیات.": "Layers of olive, cream and orange; calm and rich in detail.",
+"افزودن تابلوی «زیتون» به سبد": "Add Painting “Olive” to cart",
+"تابلوی «زیتون» | استودیو هنر سومر": "Painting “Olive” | Art Studio Soomer",
+"تابلوی «زیتون» روی دیوار گالری": "Painting “Olive” on a gallery wall",
+"مجموعه‌ی «دوگانه‌ی گرم»": "Set “Warm Diptych”",
+"دو تابلو با فرم‌های هندسی در نارنجی، مشکی و کرم؛ برای دیوارهای عریض.": "Two paintings of geometric forms in orange, black and cream; for wide walls.",
+"افزودن مجموعه‌ی «دوگانه‌ی گرم» به سبد": "Add Set “Warm Diptych” to cart",
+"مجموعه‌ی «دوگانه‌ی گرم» | استودیو هنر سومر": "Set “Warm Diptych” | Art Studio Soomer",
+"مجموعه‌ی «دوگانه‌ی گرم» روی دیوار گالری": "Set “Warm Diptych” on a gallery wall",
+"تابلوی «پاییز»": "Painting “Autumn”",
+"موج‌های برجسته‌ی زرشکی، زیتونی و آجری؛ بافتی که می‌شود لمسش کرد.": "Raised waves of burgundy, olive and brick; a texture you can almost touch.",
+"افزودن تابلوی «پاییز» به سبد": "Add Painting “Autumn” to cart",
+"تابلوی «پاییز» | استودیو هنر سومر": "Painting “Autumn” | Art Studio Soomer",
+"تابلوی «پاییز» روی دیوار گالری": "Painting “Autumn” on a gallery wall",
+"تابلوی «ترکیب سرخ»": "Painting “Red Composition”",
+"مستطیل‌های قرمز، سیاه و سفید با بافت ضخیم رنگ.": "Red, black and white rectangles in thick paint.",
+"افزودن تابلوی «ترکیب سرخ» به سبد": "Add Painting “Red Composition” to cart",
+"تابلوی «ترکیب سرخ» | استودیو هنر سومر": "Painting “Red Composition” | Art Studio Soomer",
+"تابلوی «ترکیب سرخ» روی دیوار گالری": "Painting “Red Composition” on a gallery wall",
+"مجموعه‌ی «گلیم»": "Set “Kilim”",
+"دو تابلو با نقش‌هایی از گلیم در زنگاری و نارنجی.": "Two paintings with kilim motifs in rust and orange.",
+"افزودن مجموعه‌ی «گلیم» به سبد": "Add Set “Kilim” to cart",
+"مجموعه‌ی «گلیم» | استودیو هنر سومر": "Set “Kilim” | Art Studio Soomer",
+"مجموعه‌ی «گلیم» روی دیوار گالری": "Set “Kilim” on a gallery wall",
+"تابلوی «ماه سرخ»": "Painting “Red Moon”",
+"آسمان سرخ، زمین سیاه و ماهی کوچک و طلایی.": "A red sky, black land and a small golden moon.",
+"افزودن تابلوی «ماه سرخ» به سبد": "Add Painting “Red Moon” to cart",
+"تابلوی «ماه سرخ» | استودیو هنر سومر": "Painting “Red Moon” | Art Studio Soomer",
+"تابلوی «ماه سرخ» روی دیوار گالری": "Painting “Red Moon” on a gallery wall",
+"تابلوی «نقش»": "Painting “Motif”",
+"نقش‌های هندسی سیاه و سفید با قلبی از دایره و مثلث‌های رنگی.": "Black and white geometric motifs around a heart of circles and coloured triangles.",
+"افزودن تابلوی «نقش» به سبد": "Add Painting “Motif” to cart",
+"تابلوی «نقش» | استودیو هنر سومر": "Painting “Motif” | Art Studio Soomer",
+"تابلوی «نقش» روی دیوار گالری": "Painting “Motif” on a gallery wall",
+"مجموعه‌ی «سه خورشید»": "Set “Three Suns”",
+"سه تابلو با خورشید زرد، پرنده‌ها و درخت؛ ساده و شاد.": "Three paintings of a yellow sun, birds and a tree; simple and joyful.",
+"افزودن مجموعه‌ی «سه خورشید» به سبد": "Add Set “Three Suns” to cart",
+"مجموعه‌ی «سه خورشید» | استودیو هنر سومر": "Set “Three Suns” | Art Studio Soomer",
+"مجموعه‌ی «سه خورشید» روی دیوار گالری": "Set “Three Suns” on a gallery wall",
+"تابلوی «کویر»": "Painting “Desert”",
+"افق صورتی کویر و تپه‌های دور در نور غروب.": "The pink horizon of the desert and far hills in the evening light.",
+"افزودن تابلوی «کویر» به سبد": "Add Painting “Desert” to cart",
+"تابلوی «کویر» | استودیو هنر سومر": "Painting “Desert” | Art Studio Soomer",
+"تابلوی «کویر» روی دیوار گالری": "Painting “Desert” on a gallery wall",
+"تابلوی «کوچ»": "Painting “Migration”",
+"ماه کامل و دسته‌ی پرندگان بر فراز کوه‌های دور؛ عریض و آرام.": "A full moon and a flock of birds over distant mountains; wide and calm.",
+"افزودن تابلوی «کوچ» به سبد": "Add Painting “Migration” to cart",
+"تابلوی «کوچ» | استودیو هنر سومر": "Painting “Migration” | Art Studio Soomer",
+"تابلوی «کوچ» روی دیوار گالری": "Painting “Migration” on a gallery wall",
+"تابلوی «قایق تنها»": "Painting “Lone Boat”",
+"قایقی کوچک در دریای مه‌گرفته؛ بلند و خیال‌انگیز.": "A small boat on a misty sea; tall and dreamlike.",
+"افزودن تابلوی «قایق تنها» به سبد": "Add Painting “Lone Boat” to cart",
+"تابلوی «قایق تنها» | استودیو هنر سومر": "Painting “Lone Boat” | Art Studio Soomer",
+"تابلوی «قایق تنها» روی دیوار گالری": "Painting “Lone Boat” on a gallery wall",
+"تابلوی «ماه کامل»": "Painting “Full Moon”",
+"پرندگان در مسیر ماه، روی زمینه‌ی سبز خاکستری.": "Birds flying towards the moon on a grey-green ground.",
+"افزودن تابلوی «ماه کامل» به سبد": "Add Painting “Full Moon” to cart",
+"تابلوی «ماه کامل» | استودیو هنر سومر": "Painting “Full Moon” | Art Studio Soomer",
+"تابلوی «ماه کامل» روی دیوار گالری": "Painting “Full Moon” on a gallery wall",
+"تابلوی «دریاچه‌ی آرام»": "Painting “Still Lake”",
+"دریاچه و کوه‌های دور در نور کرم و طلایی؛ برای بالای کاناپه.": "A lake and distant mountains in cream and golden light; for above a sofa.",
+"افزودن تابلوی «دریاچه‌ی آرام» به سبد": "Add Painting “Still Lake” to cart",
+"تابلوی «دریاچه‌ی آرام» | استودیو هنر سومر": "Painting “Still Lake” | Art Studio Soomer",
+"تابلوی «دریاچه‌ی آرام» روی دیوار گالری": "Painting “Still Lake” on a gallery wall",
+"تابلوی «نیزار»": "Painting “Reeds”",
+"ساقه‌های نی روی زمینه‌ی روشن؛ باریک و سبک.": "Reed stems on a light ground; slender and light.",
+"افزودن تابلوی «نیزار» به سبد": "Add Painting “Reeds” to cart",
+"تابلوی «نیزار» | استودیو هنر سومر": "Painting “Reeds” | Art Studio Soomer",
+"تابلوی «نیزار» روی دیوار گالری": "Painting “Reeds” on a gallery wall",
+"تابلوی «کوه‌های مه»": "Painting “Misty Mountains”",
+"رشته‌کوه‌هایی از آبرنگ قهوه‌ای در مه صبح.": "Ranges of brown watercolour mountains in the morning mist.",
+"افزودن تابلوی «کوه‌های مه» به سبد": "Add Painting “Misty Mountains” to cart",
+"تابلوی «کوه‌های مه» | استودیو هنر سومر": "Painting “Misty Mountains” | Art Studio Soomer",
+"تابلوی «کوه‌های مه» روی دیوار گالری": "Painting “Misty Mountains” on a gallery wall",
+"تابلوی «غروب صورتی»": "Painting “Pink Dusk”",
+"دریا و آسمان صورتی با رگه‌های طلایی غروب.": "Sea and pink sky with golden streaks of sunset.",
+"افزودن تابلوی «غروب صورتی» به سبد": "Add Painting “Pink Dusk” to cart",
+"تابلوی «غروب صورتی» | استودیو هنر سومر": "Painting “Pink Dusk” | Art Studio Soomer",
+"تابلوی «غروب صورتی» روی دیوار گالری": "Painting “Pink Dusk” on a gallery wall",
+"تابلوی «پرواز»": "Painting “Flight”",
+"پرندگان در آسمان ابری بالای دریا؛ بلند و پرنور.": "Birds in a cloudy sky above the sea; tall and full of light.",
+"افزودن تابلوی «پرواز» به سبد": "Add Painting “Flight” to cart",
+"تابلوی «پرواز» | استودیو هنر سومر": "Painting “Flight” | Art Studio Soomer",
+"تابلوی «پرواز» روی دیوار گالری": "Painting “Flight” on a gallery wall",
+"تابلوی «شاخه»": "Painting “Branch”",
+"شاخه‌ای ظریف با خط مشکی روی زمینه‌ی کرم؛ آرام و مینیمال.": "A delicate branch in black line on a cream ground; quiet and minimal.",
+"افزودن تابلوی «شاخه» به سبد": "Add Painting “Branch” to cart",
+"تابلوی «شاخه» | استودیو هنر سومر": "Painting “Branch” | Art Studio Soomer",
+"تابلوی «شاخه» روی دیوار گالری": "Painting “Branch” on a gallery wall",
+"تابلوی «ابرهای غروب»": "Painting “Sunset Clouds”",
+"ابرهای صورتی و نارنجی بر فراز دشت در غروب.": "Pink and orange clouds over a plain at sunset.",
+"افزودن تابلوی «ابرهای غروب» به سبد": "Add Painting “Sunset Clouds” to cart",
+"تابلوی «ابرهای غروب» | استودیو هنر سومر": "Painting “Sunset Clouds” | Art Studio Soomer",
+"تابلوی «ابرهای غروب» روی دیوار گالری": "Painting “Sunset Clouds” on a gallery wall",
+"تابلوی «درناها»": "Painting “Cranes”",
+"سه درنا در پرواز به سوی خورشید زرد روی زمینه‌ی فیروزه‌ای.": "Three cranes flying towards a yellow sun on a teal ground.",
+"افزودن تابلوی «درناها» به سبد": "Add Painting “Cranes” to cart",
+"تابلوی «درناها» | استودیو هنر سومر": "Painting “Cranes” | Art Studio Soomer",
+"تابلوی «درناها» روی دیوار گالری": "Painting “Cranes” on a gallery wall",
+"برجسته": "Relief",
+"نقش‌برجسته‌ی دیواری، بافت و سایه": "Wall relief, texture and shadow",
+"برجسته‌ی": "relief",
+"منظره": "Landscape",
+"طبیعت، افق و نور": "Nature, horizon and light",
+"نقش‌برجسته‌های دیواری سومر با خمیر معدنی، پتینه و شیارهای دستی ساخته می‌شوند؛ آثاری که با چرخش نور روز سایه می‌سازند و یک دیوار ساده را به نقطه‌ی تمرکز فضا تبدیل می‌کنند.": "Soomer's wall reliefs are made with mineral paste, patina and hand-cut grooves; pieces that cast shadows as the daylight moves and turn a plain wall into the focal point of a room.",
+"منظره‌هایی از دریا، کوه، کویر و آسمان با رنگ روغن و اکریلیک؛ آثاری آرام و پرنور برای نشیمن، اتاق خواب و فضاهایی که به کمی نفس کشیدن نیاز دارند.": "Views of sea, mountains, desert and sky in oil and acrylic; calm, luminous pieces for living rooms, bedrooms and spaces that need room to breathe.",
+"برجسته | استودیو هنر سومر": "Relief | Art Studio Soomer",
+"منظره | استودیو هنر سومر": "Landscape | Art Studio Soomer",
+"مجموعه‌ی چندتکه، قاب مشکی": "Multi-panel set, black frames",
+"بوم گرد، شاسی چوبی": "Round canvas, wooden stretcher",
+"امپرسیونیستی": "Impressionist",
+"آثار برجسته را چطور نصب کنم؟": "How do I hang a relief piece?",
+"همه‌ی آثار با یراق نصب ارسال می‌شوند. برای مجموعه‌های چندتکه، الگوی فاصله‌ی قاب‌ها هم همراه اثر است.": "Every piece ships with hanging hardware. Multi-panel sets also come with a spacing template.",
+"می‌توانم منظره‌ی دلخواه خودم را سفارش دهم؟": "Can I commission a landscape of my own?",
+"بله؛ عکس منظره یا حال‌وهوای مورد نظر را در سفارش اختصاصی بفرستید تا اثر بر اساس آن ساخته شود.": "Yes. Send a photo or describe the mood you want in a custom order, and the piece will be made from it.",
 };
 
 /* =========================================================
@@ -3422,6 +3693,8 @@ const CATS = {
   geometric:  {t:'انتزاعی',ez:'انتزاعی',  sub:'فرم، هندسه و ریتم', intro:'ترکیب فرم‌های هندسی و ارگانیک در پالت‌های گرم و جسور؛ آثاری مدرن برای فضاهایی که شخصیت می‌خواهند.', icon:'grid'},
   calligraphy:{t:'کالیگرافی',ez:'کالیگرافی', sub:'خط ایرانی در زبانی معاصر', intro:'خوشنویسی ایرانی با خمیر برجسته، مرکب و رنگ؛ از سیاه‌مشق تا نقاشی‌خط. کلمه یا بیت دلخواه شما هم می‌تواند اثر بعدی باشد.', icon:'pen'},
   mixed:      {t:'میکس مدیا',ez:'میکس مدیای', sub:'بافت، برجستگی و ماده', intro:'آثار حجیم دیواری با خمیر بافت، شیارهای دستی و رنگ مات؛ هنری که با تغییر نور سایه می‌سازد و از نزدیک لمس‌شدنی است.', icon:'layers'},
+  relief:     {t:'برجسته',ez:'برجسته‌ی', sub:'نقش‌برجسته‌ی دیواری، بافت و سایه', intro:'نقش‌برجسته‌های دیواری سومر با خمیر معدنی، پتینه و شیارهای دستی ساخته می‌شوند؛ آثاری که با چرخش نور روز سایه می‌سازند و یک دیوار ساده را به نقطه‌ی تمرکز فضا تبدیل می‌کنند.', icon:'frame'},
+  landscape:  {t:'منظره',ez:'منظره‌ی', sub:'طبیعت، افق و نور', intro:'منظره‌هایی از دریا، کوه، کویر و آسمان با رنگ روغن و اکریلیک؛ آثاری آرام و پرنور برای نشیمن، اتاق خواب و فضاهایی که به کمی نفس کشیدن نیاز دارند.', icon:'sunrise'},
   sculpture:  {t:'حجم',ez:'حجم',      sub:'مجسمه و نقش‌برجسته', intro:'مجسمه‌ها، نقاب‌ها و نقش‌برجسته‌های دست‌ساز از سنگ مصنوعی، سرامیک و مواد معدنی؛ برای کنسول، لابی یا دیواری که یک نقطه‌ی تمرکز کم دارد.', icon:'cube'},
 };
 const SPACES = {
@@ -3464,7 +3737,7 @@ const P = (o)=>{
   Object.assign(o,{img:IMG+o.id+'.webp',imgS:IMG+o.id+'-s.webp',roomS:o.noRoom?null:IMG+o.id+'-room-s.webp'});
   if(o.obj){o.room=o.noRoom?null:IMG+o.id+'-room.webp';return o}
   o.mocks={};o.spots={};
-  o.spaces.forEach(s=>{o.mocks[s]=IMG+o.id+'-'+s+'.webp';o.spots[s]=SCENE_SPOT[s==='hotel'?(o.ar>.9?'hotel1':'hotel2'):s]});
+  o.spaces.forEach(s=>{o.mocks[s]=IMG+o.id+'-'+s+'.webp';o.spots[s]=(o.sp&&o.sp[s])||SCENE_SPOT[s==='hotel'?(o.ar>.9?'hotel1':'hotel2'):s]});delete o.sp;
   o.room=o.mocks[o.spaces[0]];return o};
 const PRODUCTS = [
   // ---- abstract
@@ -3487,6 +3760,57 @@ const PRODUCTS = [
   P({id:'sc1',t:'مجسمه «دو چهره»',cat:'sculpture',style:'فیگوراتیو',colors:['earth'],spaces:['home','office'],w:30,h:55,d:14,ar:1,obj:1,price:12500000,kind:'edition',stock:4,tech:'ریخته‌گری سنگ مصنوعی، پرداخت دستی',mat:'سنگ مصنوعی',year:'۱۴۰۵',badge:'new',pop:91,desc:'دو نیم‌رخ که در هم آرام گرفته‌اند؛ مجسمه‌ای مینیمال برای کنسول، کتابخانه یا میز کار.'}),
   P({id:'sc2',t:'نقش‌برجسته «جریان»',cat:'sculpture',style:'ارگانیک',colors:['mono','earth'],spaces:['hotel','home'],w:70,h:95,ar:.729,price:21000000,kind:'original',stock:1,tech:'گچ و مواد معدنی، دست‌ساز',mat:'پنل سبک با پوشش معدنی',year:'۱۴۰۵',pop:83,desc:'فرم‌های نرم و سیال که با گردش نور روز، سایه‌هایشان جابه‌جا می‌شود.'}),
   P({id:'sc3',t:'نقاب‌های «سه‌گانه»',cat:'sculpture',style:'مینیمال',colors:['mono','red'],spaces:['cafe','home','office'],w:60,h:45,d:8,ar:1,obj:1,price:9800000,kind:'edition',stock:3,tech:'سرامیک دست‌ساز، لعاب مات',mat:'سرامیک',year:'۱۴۰۵',pop:80,desc:'سه نقاب دیواری در خاکستری، کرم و آجری؛ تنها یا به‌صورت مجموعه روی یک دیوار.'}),
+  // ---- new works (Dec 2026): relief, calligraphy, modern, landscape
+  P({"id":"rl1","t":"نقش‌برجسته «دو نیمه»","cat":"relief","style":"فیگوراتیو","colors":["earth","mono"],"spaces":["hotel","cafe","office","home"],"w":75,"h":100,"ar":0.743,"price":19500000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":95,"desc":"دو نیم‌رخ برجسته در خاکستری و آجری که در سکوت به هم نگاه می‌کنند.","sp":{"hotel":[50.2,31.6],"cafe":[35.7,38.1],"office":[54.1,36.1],"home":[50.0,35.1]},"badge":"new"}),
+  P({"id":"rl2","t":"نقش‌برجسته «موج سیاه»","cat":"relief","style":"مینیمال","colors":["mono"],"spaces":["cafe","home","hotel","office"],"w":65,"h":150,"ar":0.448,"price":25400000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":88,"desc":"منحنی‌های سیاه و کرم که با نور مایل، سایه‌های نرمی روی سطح می‌اندازند.","sp":{"cafe":[38.7,35.7],"home":[48.7,32.2],"hotel":[47.8,42.3],"office":[54.1,36.1]}}),
+  P({"id":"rl3","t":"نقش‌برجسته «برگ کاهگلی»","cat":"relief","style":"ارگانیک","colors":["earth"],"spaces":["home","hotel","cafe","office"],"w":65,"h":100,"ar":0.634,"price":16900000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":81,"desc":"فرم برگی بزرگ در رنگ کاهگل با شیارهای ظریف دستی؛ گرم، آرام و طبیعی.","sp":{"home":[45.6,36.8],"hotel":[52.0,35.6],"cafe":[69.2,39.4],"office":[78.1,33.4]}}),
+  P({"id":"rl4","cut":1,"t":"مجموعه‌ی «هشت‌گانه»","cat":"relief","style":"هندسی","colors":["mono","earth"],"spaces":["hotel","office","home","cafe"],"w":120,"h":80,"ar":1.456,"price":25000000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"مجموعه‌ی چندتکه، قاب مشکی","year":"۱۴۰۵","pop":74,"desc":"هشت قاب کوچک از دایره و نیم‌دایره در کرم و خاکستری؛ مجموعه‌ای که یک دیوار کامل را می‌سازد.","sp":{"hotel":[54.1,42.3],"office":[65.4,31.3],"home":[49.8,45.5],"cafe":[50.7,35.3]},"badge":"new"}),
+  P({"id":"rl5","cut":1,"t":"مجموعه‌ی «طاق‌های شنی»","cat":"relief","style":"مینیمال","colors":["earth"],"spaces":["cafe","home","hotel","office"],"w":80,"h":120,"ar":0.683,"price":25000000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"مجموعه‌ی چندتکه، قاب مشکی","year":"۱۴۰۵","pop":93,"desc":"چهار قاب با طاق‌ها و خطوط موازی در رنگ‌های شنی و قهوه‌ای؛ آرام و معمارانه.","sp":{"cafe":[53.3,42.5],"home":[50.0,35.1],"hotel":[50.4,42.9],"office":[35.5,28.1]}}),
+  P({"id":"rl6","cut":1,"t":"مجموعه‌ی «سه‌گانه‌ی بافت»","cat":"relief","style":"ارگانیک","colors":["earth","green"],"spaces":["hotel","office","home","cafe"],"w":120,"h":110,"ar":1.111,"price":34300000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"مجموعه‌ی چندتکه، قاب مشکی","year":"۱۴۰۵","pop":86,"desc":"سه پنل با بافت‌های زبر و نرم در زیتونی و کرم؛ برای پشت کاناپه یا تخت.","sp":{"hotel":[31.0,39.9],"office":[66.8,33.7],"home":[52.5,34.8],"cafe":[49.9,43.1]}}),
+  P({"id":"rl7","t":"نقش‌برجسته «کوه سنگی»","cat":"relief","style":"مینیمال","colors":["mono"],"spaces":["hotel","cafe","home","office"],"w":70,"h":100,"ar":0.708,"price":18200000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":79,"desc":"قطعه‌های سنگی روی هم، مثل کوهی کوچک در قاب سفید؛ مجسمه‌ای برای دیوار.","sp":{"hotel":[50.0,39.0],"cafe":[57.5,36.0],"home":[45.6,36.8],"office":[33.2,37.5]}}),
+  P({"id":"rl8","t":"نقش‌برجسته «افق سیاه»","cat":"relief","style":"هندسی","colors":["mono"],"spaces":["office","home","hotel"],"w":120,"h":60,"ar":1.933,"price":18700000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":72,"desc":"نقش‌برجسته‌ی عریض تمام‌مشکی؛ فرم‌ها فقط با نور و سایه دیده می‌شوند.","sp":{"office":[65.4,31.3],"home":[66.6,37.2],"hotel":[73.0,41.0]}}),
+  P({"id":"rl9","t":"نقش‌برجسته «چین‌های سپید»","cat":"relief","style":"مینیمال","colors":["mono"],"spaces":["hotel","home","cafe","office"],"w":75,"h":100,"ar":0.74,"price":19500000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":91,"desc":"لایه‌های سفید که مثل پارچه روی هم چین خورده‌اند؛ روشن، تمیز و پرسایه.","sp":{"hotel":[72.5,40.7],"home":[50.0,35.1],"cafe":[36.3,33.5],"office":[62.0,31.5]},"badge":"hot"}),
+  P({"id":"rl10","t":"نقش‌برجسته «کتیبه‌ی شب»","cat":"relief","style":"هندسی","colors":["mono"],"spaces":["hotel","cafe","office","home"],"w":65,"h":100,"ar":0.657,"price":16900000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":84,"desc":"نشانه‌های هندسی برجسته روی زمینه‌ی تیره، مثل کتیبه‌ای از یک شهر قدیمی.","sp":{"hotel":[52.0,35.6],"cafe":[69.3,39.4],"office":[54.1,36.1],"home":[48.7,32.2]}}),
+  P({"id":"rl11","t":"نقش‌برجسته «ماه سبز»","cat":"relief","style":"ارگانیک","colors":["green","earth"],"spaces":["home","hotel","cafe","office"],"w":65,"h":100,"ar":0.642,"price":16900000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":77,"desc":"دایره‌ای سبز تیره که روی زمینه‌ی کرم و طلایی طلوع می‌کند.","sp":{"home":[45.6,36.8],"hotel":[47.8,42.3],"cafe":[53.3,42.5],"office":[71.1,32.4]}}),
+  P({"id":"rl12","t":"نقش‌برجسته «سایه‌ی بنفش»","cat":"relief","style":"مینیمال","colors":["blue","mono"],"spaces":["hotel","home","cafe","office"],"w":70,"h":100,"ar":0.714,"price":18200000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":70,"desc":"صفحه‌های بنفش تیره که در هم فرو رفته‌اند؛ مرموز و آرام.","sp":{"hotel":[50.4,42.9],"home":[50.0,35.1],"cafe":[35.7,38.2],"office":[78.1,33.4]}}),
+  P({"id":"rl13","t":"نقش‌برجسته «دروازه‌ی زنگار»","cat":"relief","style":"هندسی","colors":["red","blue","earth"],"spaces":["hotel","home","cafe","office"],"w":65,"h":100,"ar":0.661,"price":16900000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":89,"desc":"طاق، دایره و مستطیل در زنگاری و آبی دودی؛ مثل نمایی از یک بنای قدیمی.","sp":{"hotel":[50.0,39.0],"home":[48.7,32.1],"cafe":[38.7,35.7],"office":[35.5,28.1]}}),
+  P({"id":"rl14","t":"نقش‌برجسته «حلقه‌ها»","cat":"relief","style":"هندسی","colors":["mono"],"spaces":["hotel","home","cafe","office"],"w":60,"h":100,"ar":0.601,"price":15600000,"kind":"original","stock":1,"tech":"خمیر برجسته‌ی معدنی","mat":"پنل MDF، قاب مشکی","year":"۱۴۰۵","pop":82,"desc":"حلقه‌های مشکی روی زمینه‌ی شیاردار سفید؛ گرافیکی و پرحرکت.","sp":{"hotel":[47.8,42.3],"home":[48.7,32.2],"cafe":[38.7,35.7],"office":[33.2,37.5]}}),
+  P({"id":"cl1","t":"کالیگرافی «رقص سفید»","cat":"calligraphy","style":"نقاشی‌خط","colors":["blue","mono"],"spaces":["office","cafe","hotel","home"],"w":100,"h":100,"ar":1.0,"price":23000000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":75,"desc":"نوارهای سفید حروف که روی زمینه‌ی سرمه‌ای می‌چرخند.","sp":{"office":[46.8,33.1],"cafe":[42.8,42.8],"hotel":[50.3,29.1],"home":[52.5,34.8]}}),
+  P({"id":"cl2","t":"کالیگرافی «آویز»","cat":"calligraphy","style":"مینیمال","colors":["red"],"spaces":["cafe","home","office","hotel"],"w":65,"h":100,"ar":0.662,"price":15000000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":94,"desc":"مربعی از خط مشکی که از یک رشته روی زمینه‌ی قرمز آویزان است.","sp":{"cafe":[69.3,39.4],"home":[45.6,36.8],"office":[54.1,36.1],"hotel":[50.2,31.6]},"badge":"new"}),
+  P({"id":"cl3","cut":1,"t":"کالیگرافی «مدار سبز»","cat":"calligraphy","style":"نقاشی‌خط","colors":["green","yellow"],"spaces":["office","cafe","hotel","home"],"w":90,"h":90,"ar":1.0,"price":14600000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم گرد، شاسی چوبی","year":"۱۴۰۵","pop":87,"desc":"بوم گرد با خطوط سبز و طلایی و ستونی از تذهیب در میانه.","sp":{"office":[46.8,33.1],"cafe":[42.8,42.8],"hotel":[31.0,39.9],"home":[29.0,36.7]}}),
+  P({"id":"cl4","t":"کالیگرافی «خورشید سیاه»","cat":"calligraphy","style":"مینیمال","colors":["red","mono"],"spaces":["hotel","cafe","office","home"],"w":80,"h":100,"ar":0.8,"price":18400000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":80,"desc":"دایره‌ی سیاه و ستونی از خط نقره‌ای روی زمینه‌ی قرمز.","sp":{"hotel":[72.5,40.8],"cafe":[41.4,32.5],"office":[61.9,31.5],"home":[42.6,38.7]}}),
+  P({"id":"cl5","cut":1,"t":"کالیگرافی «مدار آبی»","cat":"calligraphy","style":"نقاشی‌خط","colors":["blue"],"spaces":["cafe","office","hotel","home"],"w":90,"h":90,"ar":1.0,"price":14600000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم گرد، شاسی چوبی","year":"۱۴۰۵","pop":73,"desc":"بوم گرد پر از حروف آبی برجسته؛ عمیق مثل آسمان شب.","sp":{"cafe":[49.9,43.1],"office":[71.1,32.4],"hotel":[45.1,42.8],"home":[60.7,38.2]},"badge":"hot"}),
+  P({"id":"cl6","t":"کالیگرافی «سطر طلایی»","cat":"calligraphy","style":"نقاشی‌خط","colors":["yellow","earth"],"spaces":["hotel","home","office"],"w":120,"h":60,"ar":2.066,"price":16600000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":92,"desc":"یک سطر خوشنویسی روی زمینه‌ی کرم و طلایی؛ عریض و آرام.","sp":{"hotel":[54.1,42.3],"home":[49.8,45.5],"office":[65.3,31.7]}}),
+  P({"id":"cl7","t":"کالیگرافی «گره»","cat":"calligraphy","style":"نقاشی‌خط","colors":["green","mono"],"spaces":["office","hotel","home","cafe"],"w":100,"h":100,"ar":1.0,"price":23000000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":85,"desc":"حروف سفید درهم‌گره‌خورده روی زمینه‌ی سبز تیره و پرنقش.","sp":{"office":[46.8,33.1],"hotel":[50.3,29.1],"home":[52.5,34.8],"cafe":[50.7,35.3]}}),
+  P({"id":"cl8","t":"کالیگرافی «مربع طلایی»","cat":"calligraphy","style":"نقاشی‌خط","colors":["yellow","mono"],"spaces":["cafe","hotel","office","home"],"w":100,"h":100,"ar":1.0,"price":23000000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":78,"desc":"مربعی از حروف طلایی روی زمینه‌ی سیاه و پرنقش؛ باشکوه و گرم.","sp":{"cafe":[42.8,42.8],"hotel":[50.3,29.1],"office":[66.8,33.7],"home":[29.0,36.7]}}),
+  P({"id":"cl9","t":"کالیگرافی «هلال»","cat":"calligraphy","style":"نقاشی‌خط","colors":["green","yellow"],"spaces":["cafe","office","hotel","home"],"w":80,"h":100,"ar":0.808,"price":18400000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":71,"desc":"هلالی از حروف طلایی روی زمینه‌ی سبز تیره.","sp":{"cafe":[36.4,33.5],"office":[78.1,33.4],"hotel":[72.5,40.7],"home":[42.6,38.7]}}),
+  P({"id":"cl10","t":"کالیگرافی «شمسه»","cat":"calligraphy","style":"نقاشی‌خط","colors":["red","yellow"],"spaces":["cafe","hotel","office","home"],"w":100,"h":100,"ar":1.0,"price":23000000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":90,"desc":"دایره‌های طلایی خط که مثل شمسه روی زمینه‌ی قرمز می‌درخشند.","sp":{"cafe":[49.9,43.1],"hotel":[31.0,39.9],"office":[71.1,32.4],"home":[60.7,38.2]},"badge":"new"}),
+  P({"id":"cl11","t":"کالیگرافی «جوهر»","cat":"calligraphy","style":"سیاه‌مشق","colors":["blue","mono"],"spaces":["home","office","cafe","hotel"],"w":100,"h":100,"ar":1.0,"price":23000000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":83,"desc":"حروف درشت سرمه‌ای روی زمینه‌ی سفید؛ جسور و پرتحرک.","sp":{"home":[52.5,34.8],"office":[62.0,31.5],"cafe":[41.4,32.5],"hotel":[45.1,42.8]}}),
+  P({"id":"cl12","t":"کالیگرافی «باران طلا»","cat":"calligraphy","style":"نقاشی‌خط","colors":["yellow","earth"],"spaces":["office","home","hotel","cafe"],"w":100,"h":70,"ar":1.423,"price":16100000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":76,"desc":"ستون‌های خط طلایی که مثل باران روی زمینه‌ی قهوه‌ای تیره می‌بارند.","sp":{"office":[65.4,31.3],"home":[66.6,37.2],"hotel":[73.0,41.0],"cafe":[50.7,35.3]}}),
+  P({"id":"cl13","t":"کالیگرافی «خورشید نارنج»","cat":"calligraphy","style":"نقاشی‌خط","colors":["red","mono"],"spaces":["cafe","hotel","office","home"],"w":100,"h":100,"ar":1.0,"price":23000000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":95,"desc":"دایره‌ای از خط نارنجی روی زمینه‌ی تیره و پرنقش.","sp":{"cafe":[42.8,42.8],"hotel":[50.3,29.1],"office":[65.3,31.7],"home":[29.0,36.7]}}),
+  P({"id":"cl14","t":"کالیگرافی «باغ»","cat":"calligraphy","style":"نقاشی‌خط","colors":["green","yellow"],"spaces":["office","hotel","home","cafe"],"w":100,"h":70,"ar":1.426,"price":16100000,"kind":"original","stock":1,"tech":"خمیر بافت و اکریلیک روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":88,"desc":"قابی از خط طلایی روی زمینه‌ی سبز؛ مثل کتیبه‌ای در دل باغ.","sp":{"office":[65.4,31.3],"hotel":[54.1,42.3],"home":[49.7,45.5],"cafe":[50.7,35.3]}}),
+  P({"id":"md1","t":"تابلوی «پیکره‌ی طلایی»","cat":"geometric","style":"فیگوراتیو","colors":["blue","yellow"],"spaces":["office","cafe","hotel","home"],"w":90,"h":100,"ar":0.876,"price":18000000,"kind":"original","stock":1,"tech":"اکریلیک و خمیر بافت روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":81,"desc":"پیکره‌ای هندسی در سرمه‌ای، خاکستری و طلایی؛ مدرن و باوقار.","sp":{"office":[33.2,37.5],"cafe":[41.4,32.5],"hotel":[50.2,31.6],"home":[42.6,38.7]},"badge":"new"}),
+  P({"id":"md2","t":"تابلوی «شعله»","cat":"abstract","style":"اکسپرسیونیستی","colors":["red","mono"],"spaces":["cafe","home","hotel","office"],"w":70,"h":100,"ar":0.675,"price":14000000,"kind":"original","stock":1,"tech":"اکریلیک ضخیم با کاردک (ایمپاستو)","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":74,"desc":"قرمز و سیاه با ضربه‌های جسور کاردک و رگه‌ای از نور.","sp":{"cafe":[53.3,42.5],"home":[50.0,35.1],"hotel":[52.0,35.6],"office":[35.5,28.1]}}),
+  P({"id":"md3","t":"تابلوی «زیتون»","cat":"abstract","style":"معاصر","colors":["green","earth"],"spaces":["office","hotel","home","cafe"],"w":65,"h":100,"ar":0.664,"price":13000000,"kind":"original","stock":1,"tech":"اکریلیک ضخیم با کاردک (ایمپاستو)","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":93,"desc":"لایه‌های زیتونی، کرم و نارنجی؛ آرام و پرجزئیات.","sp":{"office":[54.1,36.1],"hotel":[50.4,42.9],"home":[45.6,36.8],"cafe":[57.5,36.0]}}),
+  P({"id":"md4","cut":1,"t":"مجموعه‌ی «دوگانه‌ی گرم»","cat":"geometric","style":"هندسی","colors":["red","earth","mono"],"spaces":["home","hotel","office","cafe"],"w":120,"h":95,"ar":1.295,"price":22800000,"kind":"original","stock":1,"tech":"اکریلیک و خمیر بافت روی بوم","mat":"مجموعه‌ی چندتکه، قاب مشکی","year":"۱۴۰۵","pop":86,"desc":"دو تابلو با فرم‌های هندسی در نارنجی، مشکی و کرم؛ برای دیوارهای عریض.","sp":{"home":[60.7,38.2],"hotel":[73.0,41.0],"office":[65.3,31.7],"cafe":[49.9,43.1]}}),
+  P({"id":"md5","t":"تابلوی «پاییز»","cat":"abstract","style":"ارگانیک","colors":["red","green","earth"],"spaces":["office","home","cafe","hotel"],"w":90,"h":100,"ar":0.917,"price":18000000,"kind":"original","stock":1,"tech":"اکریلیک ضخیم با کاردک (ایمپاستو)","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":79,"desc":"موج‌های برجسته‌ی زرشکی، زیتونی و آجری؛ بافتی که می‌شود لمسش کرد.","sp":{"office":[61.9,31.5],"home":[52.4,34.8],"cafe":[36.4,33.5],"hotel":[50.0,39.0]},"badge":"hot"}),
+  P({"id":"md6","t":"تابلوی «ترکیب سرخ»","cat":"geometric","style":"هندسی","colors":["red","mono"],"spaces":["cafe","office","hotel","home"],"w":80,"h":100,"ar":0.799,"price":16000000,"kind":"original","stock":1,"tech":"اکریلیک و خمیر بافت روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":72,"desc":"مستطیل‌های قرمز، سیاه و سفید با بافت ضخیم رنگ.","sp":{"cafe":[57.5,36.0],"office":[78.1,33.4],"hotel":[72.5,40.7],"home":[50.0,35.1]}}),
+  P({"id":"md7","cut":1,"t":"مجموعه‌ی «گلیم»","cat":"geometric","style":"معاصر","colors":["red","earth"],"spaces":["home","hotel","office","cafe"],"w":120,"h":85,"ar":1.408,"price":20400000,"kind":"original","stock":1,"tech":"اکریلیک و خمیر بافت روی بوم","mat":"مجموعه‌ی چندتکه، قاب مشکی","year":"۱۴۰۵","pop":91,"desc":"دو تابلو با نقش‌هایی از گلیم در زنگاری و نارنجی.","sp":{"home":[66.6,37.2],"hotel":[45.1,42.7],"office":[66.8,33.7],"cafe":[50.7,35.3]}}),
+  P({"id":"md8","t":"تابلوی «ماه سرخ»","cat":"abstract","style":"اکسپرسیونیستی","colors":["red","mono"],"spaces":["cafe","home","hotel","office"],"w":60,"h":120,"ar":0.509,"price":14400000,"kind":"original","stock":1,"tech":"اکریلیک ضخیم با کاردک (ایمپاستو)","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":84,"desc":"آسمان سرخ، زمین سیاه و ماهی کوچک و طلایی.","sp":{"cafe":[38.7,35.7],"home":[48.7,32.2],"hotel":[47.8,42.3],"office":[35.5,28.1]}}),
+  P({"id":"md9","t":"تابلوی «نقش»","cat":"geometric","style":"هندسی","colors":["mono","red"],"spaces":["hotel","home","cafe","office"],"w":65,"h":100,"ar":0.658,"price":13000000,"kind":"original","stock":1,"tech":"اکریلیک و خمیر بافت روی بوم","mat":"بوم کتان، قاب مشکی","year":"۱۴۰۵","pop":77,"desc":"نقش‌های هندسی سیاه و سفید با قلبی از دایره و مثلث‌های رنگی.","sp":{"hotel":[52.0,35.6],"home":[45.6,36.8],"cafe":[35.7,38.2],"office":[33.2,37.5]}}),
+  P({"id":"ls1","cut":1,"t":"مجموعه‌ی «سه خورشید»","cat":"landscape","style":"مینیمال","colors":["yellow"],"spaces":["hotel","office","home"],"w":120,"h":55,"ar":2.093,"price":11200000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"مجموعه‌ی چندتکه، قاب مشکی","year":"۱۴۰۵","pop":70,"desc":"سه تابلو با خورشید زرد، پرنده‌ها و درخت؛ ساده و شاد.","sp":{"hotel":[54.1,42.3],"office":[65.4,31.3],"home":[49.8,45.5]},"badge":"new"}),
+  P({"id":"ls2","t":"تابلوی «کویر»","cat":"landscape","style":"امپرسیونیستی","colors":["earth","red"],"spaces":["home","hotel","office","cafe"],"w":100,"h":70,"ar":1.43,"price":11900000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":89,"desc":"افق صورتی کویر و تپه‌های دور در نور غروب.","sp":{"home":[66.6,37.2],"hotel":[73.0,41.0],"office":[65.3,31.7],"cafe":[49.9,43.1]}}),
+  P({"id":"ls3","t":"تابلوی «کوچ»","cat":"landscape","style":"مینیمال","colors":["green","earth"],"spaces":["hotel","home"],"w":150,"h":50,"ar":3.125,"price":12800000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":82,"desc":"ماه کامل و دسته‌ی پرندگان بر فراز کوه‌های دور؛ عریض و آرام.","sp":{"hotel":[54.1,42.3],"home":[60.7,38.2]}}),
+  P({"id":"ls4","t":"تابلوی «قایق تنها»","cat":"landscape","style":"امپرسیونیستی","colors":["blue","mono"],"spaces":["cafe","home"],"w":50,"h":150,"ar":0.329,"price":12800000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":75,"desc":"قایقی کوچک در دریای مه‌گرفته؛ بلند و خیال‌انگیز.","sp":{"cafe":[38.7,35.7],"home":[48.7,32.1]}}),
+  P({"id":"ls5","t":"تابلوی «ماه کامل»","cat":"landscape","style":"مینیمال","colors":["green","earth"],"spaces":["home","hotel"],"w":150,"h":45,"ar":3.167,"price":11500000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":94,"desc":"پرندگان در مسیر ماه، روی زمینه‌ی سبز خاکستری.","sp":{"home":[42.6,38.6],"hotel":[45.1,42.8]}}),
+  P({"id":"ls6","t":"تابلوی «دریاچه‌ی آرام»","cat":"landscape","style":"امپرسیونیستی","colors":["earth"],"spaces":["home","hotel"],"w":150,"h":50,"ar":2.91,"price":12800000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":87,"desc":"دریاچه و کوه‌های دور در نور کرم و طلایی؛ برای بالای کاناپه.","sp":{"home":[49.8,45.5],"hotel":[73.0,41.0]},"badge":"hot"}),
+  P({"id":"ls7","t":"تابلوی «نیزار»","cat":"landscape","style":"مینیمال","colors":["earth"],"spaces":["home","hotel"],"w":50,"h":150,"ar":0.332,"price":12800000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":80,"desc":"ساقه‌های نی روی زمینه‌ی روشن؛ باریک و سبک.","sp":{"home":[48.7,32.1],"hotel":[47.8,42.3]}}),
+  P({"id":"ls8","t":"تابلوی «کوه‌های مه»","cat":"landscape","style":"مینیمال","colors":["earth"],"spaces":["hotel","home"],"w":150,"h":50,"ar":3.144,"price":12800000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":73,"desc":"رشته‌کوه‌هایی از آبرنگ قهوه‌ای در مه صبح.","sp":{"hotel":[54.1,42.3],"home":[29.0,36.7]}}),
+  P({"id":"ls9","t":"تابلوی «غروب صورتی»","cat":"landscape","style":"امپرسیونیستی","colors":["blue","red"],"spaces":["home","hotel","office"],"w":120,"h":65,"ar":1.881,"price":13300000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":92,"desc":"دریا و آسمان صورتی با رگه‌های طلایی غروب.","sp":{"home":[66.6,37.2],"hotel":[45.1,42.7],"office":[66.8,33.7]}}),
+  P({"id":"ls10","t":"تابلوی «پرواز»","cat":"landscape","style":"امپرسیونیستی","colors":["blue","earth"],"spaces":["home","cafe"],"w":50,"h":150,"ar":0.344,"price":12800000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":85,"desc":"پرندگان در آسمان ابری بالای دریا؛ بلند و پرنور.","sp":{"home":[45.5,36.8],"cafe":[69.2,39.4]}}),
+  P({"id":"ls11","t":"تابلوی «شاخه»","cat":"landscape","style":"مینیمال","colors":["earth","mono"],"spaces":["home","cafe"],"w":50,"h":150,"ar":0.336,"price":12800000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":78,"desc":"شاخه‌ای ظریف با خط مشکی روی زمینه‌ی کرم؛ آرام و مینیمال.","sp":{"home":[48.7,32.1],"cafe":[53.3,42.5]}}),
+  P({"id":"ls12","t":"تابلوی «ابرهای غروب»","cat":"landscape","style":"امپرسیونیستی","colors":["red","earth"],"spaces":["office","home","hotel"],"w":120,"h":65,"ar":1.79,"price":13300000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":71,"desc":"ابرهای صورتی و نارنجی بر فراز دشت در غروب.","sp":{"office":[65.4,31.3],"home":[60.7,38.2],"hotel":[31.0,39.9]}}),
+  P({"id":"ls13","t":"تابلوی «درناها»","cat":"landscape","style":"مینیمال","colors":["blue","yellow"],"spaces":["hotel","home"],"w":150,"h":60,"ar":2.497,"price":15300000,"kind":"original","stock":1,"tech":"رنگ روغن روی بوم","mat":"بوم کتان، قاب مشکی باریک","year":"۱۴۰۵","pop":90,"desc":"سه درنا در پرواز به سوی خورشید زرد روی زمینه‌ی فیروزه‌ای.","sp":{"hotel":[73.0,41.0],"home":[42.6,38.7]},"badge":"new"}),
 ];
 PRODUCTS.forEach((p,i)=>{p.order=i; p.orient = p.obj ? null : (Math.abs(p.w-p.h)<6?'q':(p.w>p.h?'l':'p')); const m=Math.max(p.w,p.h); p.size = m<=60?'s':(m<=120?'m':'l');});
 const STYLES = [...new Set(PRODUCTS.map(p=>p.style))];
@@ -3504,6 +3828,8 @@ const CAT_FAQ = {
   geometric:[{q:'رنگ‌ها را می‌شود با دکوراسیون من هماهنگ کرد؟',a:'بله. در سفارش اختصاصی رنگ مبلمان و دیوار را بگویید یا عکس فضا را بفرستید تا پالت اثر متناسب با آن انتخاب شود.'}],
   calligraphy:[{q:'می‌توانم کلمه یا بیت دلخواه خودم را سفارش دهم؟',a:'بله؛ در سفارش اختصاصی نوع اثر را «کالیگرافی» انتخاب کنید و کلمه، نام یا بیت مورد نظر را بنویسید.'},{q:'خط آثار خواناست؟',a:'برخی آثار مثل سیاه‌مشق‌ها بیشتر تصویری‌اند و برخی خوانا؛ اگر خوانایی برایتان مهم است، در توضیحات سفارش بنویسید.'}],
   mixed:[{q:'آثار میکس مدیا سنگین هستند؟',a:'پنل‌ها سبک‌سازی شده‌اند و همراه با یراق نصب ارسال می‌شوند. برای ابعاد بزرگ، نصب در محل را پیشنهاد می‌کنیم.'},{q:'تمیز کردن سطح برجسته چطور است؟',a:'با برس نرم یا دستمال خشک گردگیری کنید؛ از آب و مواد شوینده استفاده نکنید.'}],
+  relief:[{q:'آثار برجسته را چطور نصب کنم؟',a:'همه‌ی آثار با یراق نصب ارسال می‌شوند. برای مجموعه‌های چندتکه، الگوی فاصله‌ی قاب‌ها هم همراه اثر است.'}],
+  landscape:[{q:'می‌توانم منظره‌ی دلخواه خودم را سفارش دهم؟',a:'بله؛ عکس منظره یا حال‌وهوای مورد نظر را در سفارش اختصاصی بفرستید تا اثر بر اساس آن ساخته شود.'}],
   sculpture:[{q:'مجسمه‌ها و نقاب‌ها برای فضای باز مناسب‌اند؟',a:'آثار سنگ مصنوعی و سرامیکی برای فضای داخلی و نیمه‌باز سرپوشیده مناسب‌اند؛ برای فضای باز با کارشناس سومر هماهنگ کنید.'}],
 };
 const STAGES_CUSTOM = ['ثبت درخواست','بررسی و تماس کارشناس','طرح اولیه و تأیید','پیش‌پرداخت و شروع ساخت','ساخت اثر','بسته‌بندی و ارسال','تحویل و نصب'];
@@ -3699,7 +4025,7 @@ const ART = (() => {
   }
   /* artwork on a mat (gallery presentation) */
   function matted(p,frame,big){
-    if(p.img)return `<div class="ph-mat${p.obj?' obj':''}">${ph(big?p.img:p.imgS,'ph-art')}</div>`;
+    if(p.img)return `<div class="ph-mat${p.obj?' obj':''}${p.cut?' cut':''}">${ph(big?p.img:p.imgS,'ph-art')}</div>`;
     if(is3D(p))return svg(p);
     const b=build(p),[W,H]=b.vb,pad=Math.max(W,H)*.22,VW=W+pad*2,VH=H+pad*2;const S=Math.max(VW,VH);const ox=(S-W)/2,oy=(S-H)/2;
     const fr=frame&&frame!=='none'?FRAMES.find(f=>f.id===frame):null;const ft=fr?Math.max(W,H)*.035:0;
@@ -4146,7 +4472,7 @@ function normProduct(o,i){
   if(p.mocks&&!Object.keys(p.mocks).length)delete p.mocks;
   if(p.obj){delete p.mocks;p.room=p.room||null}
   else if(p.mocks){const first=p.spaces.find(s=>p.mocks[s])||Object.keys(p.mocks)[0];p.room=p.mocks[first];
-    p.spots=p.spots||{};p.spaces.forEach(s=>{if(!p.spots[s]&&p.mocks[s]&&/img\/works\//.test(p.mocks[s]))p.spots[s]=SCENE_SPOT[s==='hotel'?(p.ar>.9?'hotel1':'hotel2'):s]})}
+    const sp=p.spots||{};p.spots={};p.spaces.forEach(s=>{if(p.mocks[s]&&/img\/works\//.test(p.mocks[s]))p.spots[s]=sp[s]||SCENE_SPOT[s==='hotel'?(p.ar>.9?'hotel1':'hotel2'):s]})}
   else p.room=null;
   if(!p.roomS)p.roomS=p.room;
   p.order=i;p.orient=p.obj?null:(Math.abs(p.w-p.h)<6?'q':(p.w>p.h?'l':'p'));const m=Math.max(p.w,p.h);p.size=m<=60?'s':(m<=120?'m':'l');
@@ -4160,7 +4486,10 @@ function applyContent(c){
   if(s.formKey!==undefined)CONFIG.formKey=s.formKey;
   if(c.cats&&typeof c.cats==='object')for(const k in c.cats){CATS[k]=Object.assign(CATS[k]||{icon:'grid'},c.cats[k])}
   if(Array.isArray(c.products)&&c.products.length){
-    const list=c.products.filter(p=>p&&p.id&&p.img&&!p.hidden&&CATS[p.cat]);
+    // works added to the built-in catalogue after the last publish are kept, unless the admin removed them
+    const seen=new Set(c.products.map(p=>p&&p.id)),removed=new Set(Array.isArray(c.removed)?c.removed:[]);
+    const fresh=PRODUCTS.filter(p=>!seen.has(p.id)&&!removed.has(p.id));
+    const list=c.products.filter(p=>p&&p.id&&p.img&&!p.hidden&&CATS[p.cat]).concat(fresh);
     if(list.length){PRODUCTS.length=0;list.forEach((p,i)=>PRODUCTS.push(normProduct(p,i)));
       STYLES.length=0;[...new Set(PRODUCTS.map(p=>p.style).filter(Boolean))].forEach(x=>STYLES.push(x))}
   }
@@ -4484,7 +4813,7 @@ route(/^\/$/,()=>{
     // hero: golden-rectangle slider
     const st=$('.hero-stage',root),A=$$('.g-a .hero-slide',root),B=$$('.g-b .hero-slide',root),tag=$('#heroTag',root),idx=$('#hIdx',root);let i=0,tm;
     const setTag=(p=slides[i].p)=>{tag.href='#/p/'+p.id;idx.textContent=fa(String(i+1).padStart(2,'0'));
-      tag.innerHTML=`<small>${CATS[p.cat].t}، ${dimsText(p)}</small><b>${p.t}</b><span class="pr">${money(p.price)}</span>`;
+      tag.innerHTML=`<small>${CATS[p.cat].t} · ${dimsText(p)}</small><b>${p.t}</b><span class="pr">${money(p.price)}</span>`;
       st.style.setProperty('--run','none');void st.offsetWidth;st.style.removeProperty('--run')};
     const go=n=>{A[i].classList.remove('on');B[i].classList.remove('on');i=(n+A.length)%A.length;A[i].classList.add('on');B[i].classList.add('on');setTag()};
     const play=()=>{clearInterval(tm);if(REDUCED)return;st.classList.add('playing');tm=setInterval(()=>{if(!document.body.contains(st))return clearInterval(tm);go(i+1)},6500)};

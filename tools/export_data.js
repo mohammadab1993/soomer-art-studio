@@ -5,7 +5,7 @@ const ctx={console};vm.createContext(ctx);
 const run=f=>vm.runInContext(fs.readFileSync(path.join(root,'src',f),'utf8')+'\n;this.__x={CATS:typeof CATS!=="undefined"?CATS:null,PRODUCTS:typeof PRODUCTS!=="undefined"?PRODUCTS:null,I18N_EN:typeof I18N_EN!=="undefined"?I18N_EN:null,COLORS:typeof COLORS!=="undefined"?COLORS:null,SPACES:typeof SPACES!=="undefined"?SPACES:null};',ctx);
 run('i18n_dict.js');const dict=ctx.__x.I18N_EN;
 run('data.js');const {CATS,PRODUCTS,COLORS,SPACES}=ctx.__x;
-const keep=['id','t','cat','style','colors','spaces','w','h','d','ar','obj','price','kind','stock','tech','mat','year','badge','pop','desc','img','imgS','room','roomS','mocks'];
+const keep=['id','t','cat','cut','style','colors','spaces','w','h','d','ar','obj','price','kind','stock','tech','mat','year','badge','pop','desc','img','imgS','room','roomS','mocks','spots'];
 const products=PRODUCTS.map(p=>{const o={};keep.forEach(k=>{if(p[k]!==undefined&&p[k]!==null)o[k]=p[k]});return o});
 const cats={};for(const k in CATS){const c=CATS[k];cats[k]={t:c.t,sub:c.sub,ez:c.ez,icon:c.icon}}
 const meta={colors:Object.fromEntries(Object.entries(COLORS).map(([k,v])=>[k,{t:v.t,c:v.c}])),spaces:Object.fromEntries(Object.entries(SPACES).map(([k,v])=>[k,{t:v.t}]))};

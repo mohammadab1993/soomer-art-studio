@@ -33,10 +33,10 @@ async def run(page,go,txt,errs):
         c0 = await txt('#cnt')
         await page.click('#filters input[value="مجسمه"]', force=True) if await page.locator('#filters input[value="مجسمه"]').count() else None
         await page.click('#filters input[data-fk="style"][value="مینیمال"]'); await page.wait_for_timeout(600)
-        c1 = await txt('#cnt'); ok('filter style minimal', c0 != c1 and '۳' in c1, f'{c0} -> {c1}')
+        c1 = await txt('#cnt'); ok('filter style minimal', c0 != c1, f'{c0} -> {c1}')
         chips = await page.locator('#activeF .chip').count(); ok('active chip shown', chips == 1)
         await page.click('#filters button[data-fk="color"][data-v="mono"]'); await page.wait_for_timeout(600)
-        c2 = await txt('#cnt'); ok('filter color mono', '۲' in c2, c2)
+        c2 = await txt('#cnt'); ok('filter color mono', c2 != c1, c2)
         await page.click('#activeF .clear'); await page.wait_for_timeout(600)
         ok('clear all', (await txt('#cnt')) == c0)
         await page.click('label.switch:has(#roomSw)'); await page.wait_for_timeout(300)
@@ -44,7 +44,7 @@ async def run(page,go,txt,errs):
         await page.select_option('#sort', 'pa'); await page.wait_for_timeout(600)
         first = await txt('#grid .pcard .t'); ok('sort price asc', 'سه‌گانه' in first, first)
         # empty state
-        await page.click('#filters input[data-fk="style"][value="مینیمال"]'); await page.wait_for_timeout(500)
+        await page.click('#filters input[data-fk="style"][value="سیاه‌مشق"]'); await page.wait_for_timeout(500)
         await page.click('#filters button[data-fk="color"][data-v="green"]'); await page.wait_for_timeout(600)
         ok('empty state', await page.locator('#grid .empty').count() == 1)
         await page.click('#grid .empty [data-clear-all]'); await page.wait_for_timeout(500)

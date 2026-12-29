@@ -149,7 +149,7 @@ route(/^\/$/,()=>{
     // hero: golden-rectangle slider
     const st=$('.hero-stage',root),A=$$('.g-a .hero-slide',root),B=$$('.g-b .hero-slide',root),tag=$('#heroTag',root),idx=$('#hIdx',root);let i=0,tm;
     const setTag=(p=slides[i].p)=>{tag.href='#/p/'+p.id;idx.textContent=fa(String(i+1).padStart(2,'0'));
-      tag.innerHTML=`<small>${CATS[p.cat].t}، ${dimsText(p)}</small><b>${p.t}</b><span class="pr">${money(p.price)}</span>`;
+      tag.innerHTML=`<small>${CATS[p.cat].t} · ${dimsText(p)}</small><b>${p.t}</b><span class="pr">${money(p.price)}</span>`;
       st.style.setProperty('--run','none');void st.offsetWidth;st.style.removeProperty('--run')};
     const go=n=>{A[i].classList.remove('on');B[i].classList.remove('on');i=(n+A.length)%A.length;A[i].classList.add('on');B[i].classList.add('on');setTag()};
     const play=()=>{clearInterval(tm);if(REDUCED)return;st.classList.add('playing');tm=setInterval(()=>{if(!document.body.contains(st))return clearInterval(tm);go(i+1)},6500)};
