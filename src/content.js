@@ -32,6 +32,9 @@ function applyContent(c){
     // works added to the built-in catalogue after the last publish are kept, unless the admin removed them
     const seen=new Set(c.products.map(p=>p&&p.id)),removed=new Set(Array.isArray(c.removed)?c.removed:[]);
     const fresh=PRODUCTS.filter(p=>!seen.has(p.id)&&!removed.has(p.id));
+    // mockup positions come with the built-in images; fill them in for published works that predate them
+    const builtIn=Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
+    c.products.forEach(p=>{const b=p&&builtIn[p.id];if(b&&b.spots&&!p.spots)p.spots=b.spots});
     const list=c.products.filter(p=>p&&p.id&&p.img&&!p.hidden&&CATS[p.cat]).concat(fresh);
     if(list.length){PRODUCTS.length=0;list.forEach((p,i)=>PRODUCTS.push(normProduct(p,i)));
       STYLES.length=0;[...new Set(PRODUCTS.map(p=>p.style).filter(Boolean))].forEach(x=>STYLES.push(x))}

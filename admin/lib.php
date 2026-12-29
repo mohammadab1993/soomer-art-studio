@@ -149,6 +149,9 @@ function content(): array {
   $d['removed'] = array_values(array_filter((array)($s['removed'] ?? []), 'is_string'));
   $d['removedCats'] = array_values(array_filter((array)($s['removedCats'] ?? []), 'is_string'));
   if (isset($s['products'])) {
+    $byId = []; foreach ($defProducts as $p) $byId[$p['id']] = $p;
+    foreach ($d['products'] as &$p) if (empty($p['spots']) && !empty($byId[$p['id'] ?? '']['spots'])) $p['spots'] = $byId[$p['id']]['spots'];
+    unset($p);
     $seen = array_flip(array_map(fn($p) => $p['id'] ?? '', $d['products']));
     foreach ($defProducts as $p) if (!isset($seen[$p['id']]) && !in_array($p['id'], $d['removed'], true)) $d['products'][] = $p;
   }
