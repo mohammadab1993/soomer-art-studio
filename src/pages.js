@@ -8,11 +8,11 @@ function card(p,o={}){
   const badges=[p.badge==='new'?'<span class="badge v">جدید</span>':'',p.badge==='hot'?'<span class="badge r">محبوب</span>':'',
     p.stock===0?'<span class="badge d">ناموجود</span>':(p.kind==='edition'&&p.stock<=3?`<span class="badge y">${fa(p.stock)} نسخه باقی‌مانده</span>`:'')].join('');
   return `<article class="pcard reveal${p.stock===0?' sold':''}" data-id="${p.id}" data-space="${sp}">
-    <div class="mwrap"><a class="media" href="#/p/${p.id}" aria-label="${esc(p.t)}"><div class="v v-art">${ART.matted(p)}</div><div class="v v-room"></div></a>
+    <div class="mwrap"><a class="media" href="#/p/${p.id}${o.space?'?sp='+o.space:''}" aria-label="${esc(p.t)}"><div class="v v-art">${ART.matted(p)}</div><div class="v v-room"></div></a>
     <div class="badges">${badges}</div>
     <button class="wish${on?' on':''}" data-act="wish" data-id="${p.id}" aria-pressed="${on}" aria-label="افزودن به علاقه‌مندی‌ها">${icon('heart')}</button>
     ${p.stock>0?`<button class="qa" data-act="add" data-id="${p.id}" aria-label="افزودن ${esc(p.t)} به سبد">${icon('bag')}<span>افزودن</span></button>`:''}</div>
-    <div class="info"><a class="t" href="#/p/${p.id}">${p.t}</a><span class="m">${CATS[p.cat].t} · ${p.style} · ${dimsText(p)}</span>
+    <div class="info"><a class="t" href="#/p/${p.id}${o.space?'?sp='+o.space:''}">${p.t}</a><span class="m">${CATS[p.cat].t} · ${p.style} · ${dimsText(p)}</span>
     <div class="p"><span class="price">${p.stock>0?money(p.price):'<span class="muted">ناموجود</span>'}</span><small>${p.kind==='original'?'تک‌نسخه':'نسخه‌ی محدود'}</small></div></div></article>`;
 }
 const head=(eb,title,desc='',link='',cls='')=>`<div class="sec-head reveal"><div><span class="eyebrow ${cls}"><i></i>${eb}</span><h2 class="h2">${title}</h2>${desc?`<p class="lead" style="margin-top:8px">${desc}</p>`:''}</div>${link}</div>`;
@@ -84,14 +84,14 @@ route(/^\/$/,()=>{
   const slides=[{p:byId('ab1')},{p:byId('ca2')},{p:byId('mx1')}];
   const cnt=k=>PRODUCTS.filter(p=>p.cat===k).length;
   const catOrder=Object.keys(CATS);
+  // a cover that reads well in a portrait card: the most popular work of the category with a near-portrait shape
+  const catCover=k=>{const l=PRODUCTS.filter(x=>x.cat===k).sort((a,b)=>b.pop-a.pop);return l.find(p=>!p.cut&&p.ar>=.62&&p.ar<=1.05)||l[0]};
   return {title:'از روح هنر تا جان فضا',html:`
   <section class="hero"><div class="wrap hero-grid">
     <div class="hero-copy">
       <span class="eyebrow"><i></i>استودیو هنر سومر</span>
       <h1 class="display"><span>از روح هنر</span><span>تا <em>جان فضا</em></span></h1>
       <p class="lead">هنر دست‌ساز برای خانه و فضای کار؛ آماده یا سفارشی، برای دیوار شما.</p>
-      <div class="start-q">از کدام هنر شروع کنیم؟</div>
-      <div class="cat-pick">${catOrder.map(k=>{const p=PRODUCTS.filter(x=>x.cat===k).sort((a,b)=>b.pop-a.pop)[0];return `<a href="#/c/${k}" data-pv="${p.id}"><span class="art-frame">${ART.svg(p)}</span><span class="cp-t"><b>${CATS[k].t}</b><small>${fa(cnt(k))}</small></span></a>`}).join('')}</div>
       <div class="hero-alt"><a class="link link-violet" href="#/custom">سفارش اثر اختصاصی ${icon('arrow')}</a><a class="link link-yellow" href="#/consult">مشاوره‌ی رایگان انتخاب ${icon('arrow')}</a></div>
     </div>
     <div class="hero-stage gold" aria-roledescription="carousel" aria-label="آثار منتخب">
@@ -113,9 +113,9 @@ route(/^\/$/,()=>{
       ['p-consult','#/consult','ab3','رایگان','مشاوره‌ی انتخاب اثر','عکس فضا را بفرستید، ما پیشنهاد می‌دهیم.','رزرو مشاوره']
     ].map(([c,h,id,k,t,d,go])=>`<a class="path ${c} reveal" href="${h}"><span class="pt-txt"><span class="pt-k">${k}</span><b class="pt-t">${t}</b><span class="pt-d">${d}</span><span class="pt-go">${go}${icon('chevL')}</span></span><span class="pt-art" aria-hidden="true"><img src="${byId(id).imgS}" alt="" loading="lazy" decoding="async"></span></a>`).join('')}</div></div></section>
 
-  <section class="sec"><div class="wrap">
-    ${head('دسته‌بندی آثار','هر هنر، یک زبان برای فضا','',`<a class="link" href="#/shop">همه‌ی آثار ${icon('arrow')}</a>`)}
-    <div class="cat-grid">${catOrder.map((k,i)=>{const p=PRODUCTS.filter(x=>x.cat===k).sort((a,b)=>b.pop-a.pop)[0];return `<a class="cat-card reveal" href="#/c/${k}"><div class="art-frame">${i===0?ART.room(p,p.spaces[1]||p.spaces[0],{big:1}):ART.svg(p)}</div><span class="n">${fa(cnt(k))} اثر</span><div class="cap"><div><b>${CATS[k].t}</b><span>${CATS[k].sub}</span></div><span class="go">${icon('arrow')}</span></div></a>`}).join('')}</div>
+  <section class="sec-sm cats-sec"><div class="wrap">
+    ${head('دسته‌بندی آثار','هر هنر، یک زبان برای فضا','',`<div class="cs-head-acts"><a class="link" href="#/shop">همه‌ی آثار ${icon('arrow')}</a><div class="rail-nav"><button type="button" data-cs="-1" aria-label="قبلی">${icon('arrowR')}</button><button type="button" data-cs="1" aria-label="بعدی">${icon('arrow')}</button></div></div>`)}
+    <div class="cslider reveal" id="catSlider" aria-roledescription="carousel" aria-label="دسته‌بندی آثار"><div class="cs-track">${[0,1].map(r=>catOrder.map(k=>{const p=catCover(k);return `<a class="cs-card" href="#/c/${k}"${r?' aria-hidden="true" tabindex="-1"':''}><span class="cs-img">${ART.svg(p)}</span><span class="cs-n">${fa(cnt(k))} اثر</span><span class="cs-cap"><b>${CATS[k].t}</b><small>${CATS[k].sub}</small></span></a>`}).join('')).join('')}</div></div>
   </div></section>
 
   <section class="sec space-sec" style="background:var(--paper-2)"><div class="wrap">
@@ -124,24 +124,20 @@ route(/^\/$/,()=>{
     <div class="space-wrap"><div class="space-scene reveal-img" id="spaceScene"></div><div class="space-list" id="spaceList"></div></div>
   </div></section>
 
-  <section class="sec-sm"><div class="wrap"><div class="cx cx3 reveal">
-    <figure class="cx-art" id="cxArt" aria-hidden="true"><img class="fin" src="${byId('an3').img}" alt="" loading="lazy" decoding="async"><span class="sk"><img src="img/works/an3-sketch.webp" alt="" loading="lazy" decoding="async"></span><span class="bar"><i>${icon('brush')}</i></span><span class="tag t1">طرح اولیه</span><span class="tag t2">اثر نهایی</span></figure>
-    <div class="cx-head"><span class="eyebrow"><i></i>سفارش اختصاصی</span><h2 class="h2">اثری که فقط برای دیوار شما ساخته می‌شود</h2>
-      <p>از ایده تا نصب در چهار مرحله؛ پرداخت فقط بعد از تأیید طرح اولیه.</p></div>
-    <ol class="cx-flow">${['درخواست','طرح اولیه','ساخت','نصب'].map((t,i)=>`<li><span>${fa(i+1)}</span>${t}</li>`).join('')}</ol>
-    <a class="btn btn-lg cx-btn" href="#/custom">${icon('brush')}شروع سفارش اختصاصی</a>
-  </div></div></section>
-
-  <section class="sec arch-sec"><div class="wrap"><div class="ax reveal">
-    <div class="ax-body">
-      <span class="eyebrow v"><i></i>معماری و پروژه‌ها</span>
-      <h2 class="ax-h">هنر در مقیاس پروژه</h2>
-      <p class="ax-lead">از یک اثر شاخص برای لابی تا مجموعه‌ای کامل برای هتل، کافه یا دفتر کار.</p>
-      <ul class="ax-feats">${[['sparkle','کیوریشن هنری','متناسب با معماری، نور و هویت برند'],['layers','تولید و سفارش حجمی','کیفیت یکسان در همه‌ی فضاها'],['eye','پیش‌نمایش روی رندر','آثار را روی عکس یا رندر پروژه ببینید'],['truck','نصب در محل','ارسال بیمه‌شده و اجرای تخصصی']].map(([ic,t,d])=>`<li><span class="ic">${icon(ic)}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
-      <div class="ax-cta"><a class="btn" href="#/consult?type=biz">درخواست مشاوره‌ی تجاری</a><a class="ax-link" href="#/projects">خدمات پروژه‌ای ${icon('chevL')}</a></div>
-      <a class="ax-collab" href="#/collab?tab=arch"><span class="ic">${icon('hand')}</span><span><b>معمار، طراح یا هنرمند هستید؟</b><small>همکاری ویژه با شرایط اختصاصی</small></span>${icon('chevL')}</a>
+  <section class="sec-sm"><div class="wrap"><div class="cx4 reveal">
+    <div class="cx4-body">
+      <span class="eyebrow"><i></i>سفارش اختصاصی</span>
+      <h2 class="cx4-h">اثری که فقط برای دیوار شما ساخته می‌شود</h2>
+      <p class="cx4-lead">ابعاد، رنگ و حال‌وهوای اثر را شما تعیین می‌کنید؛ ما طرح اولیه را می‌فرستیم و بعد از تأیید شما، اثر با دست ساخته می‌شود.</p>
+      <ul class="cx4-facts">${[['ruler','ابعاد و رنگ دلخواه'],['eye','طرح اولیه پیش از ساخت'],['shield','پرداخت بعد از تأیید طرح']].map(([ic,t])=>`<li>${icon(ic)}<span>${t}</span></li>`).join('')}</ul>
+      <div class="cx4-acts"><a class="btn btn-lg cx4-btn" href="#/custom">${icon('brush')}شروع سفارش اختصاصی</a><a class="cx4-link" href="#/consult">مشاوره‌ی رایگان ${icon('chevL')}</a></div>
     </div>
-    <div class="ax-media">${ART.room(byId('ca3'),'hotel',{big:1})}<a class="ax-chip" href="#/p/ca3"><b>${byId('ca3').t}</b><span>${dimsText(byId('ca3'))}</span></a></div>
+    <figure class="cx4-art" aria-hidden="true">
+      <span class="cx4-room">${ART.room(byId('an3'),'cafe',{big:1})}</span>
+      <span class="cx4-sketch"><img src="img/works/an3-sketch.webp" alt="" loading="lazy" decoding="async"><small>طرح اولیه</small></span>
+      <span class="cx4-final">${icon('check')}<span><b>${byId('an3').t}</b><small>اثر نهایی روی دیوار</small></span></span>
+    </figure>
+    <ol class="cx4-steps">${[['درخواست','ابعاد، رنگ و عکس فضا را بفرستید'],['طرح اولیه','طرح و قیمت را برای تأیید می‌فرستیم'],['ساخت','اثر با دست در استودیو ساخته می‌شود'],['ارسال و نصب','بسته‌بندی هنری و ارسال بیمه‌شده']].map(([t,d],i)=>`<li><span class="no">${fa(i+1)}</span><b>${t}</b><small>${d}</small></li>`).join('')}</ol>
   </div></div></section>
 
   ${expoHTML(['an2','ca3','ab1','mx2','an3','ca2','sc2','ab3','mx3','ca1','an1','mx1'])}`,
@@ -157,22 +153,28 @@ route(/^\/$/,()=>{
     $$('[data-h]',root).forEach(b=>b.addEventListener('click',()=>{go(i+ +b.dataset.h);play()}));
     st.addEventListener('mouseenter',pause);st.addEventListener('mouseleave',play);st.addEventListener('focusin',pause);
     setTag();play();
-    // hovering a category previews its signature piece in the stage
-    const pvA=document.createElement('div'),pvB=document.createElement('div');pvA.className=pvB.className='hero-slide pv';$('.g-a',root).append(pvA);$('.g-b',root).append(pvB);
-    let pvOn=null;
-    const preview=id=>{if(pvOn===id)return;pvOn=id;const p=byId(id);pause();pvA.classList.remove('on');pvB.classList.remove('on');
-      requestAnimationFrame(()=>{pvA.innerHTML=ART.room(p,p.spaces[0],{big:1});pvB.innerHTML=ART.matted(p,null,true);A[i].classList.remove('on');B[i].classList.remove('on');pvA.classList.add('on');pvB.classList.add('on');setTag(p);st.classList.add('pv')})};
-    const unpreview=()=>{if(!pvOn)return;pvOn=null;pvA.classList.remove('on');pvB.classList.remove('on');A[i].classList.add('on');B[i].classList.add('on');setTag();st.classList.remove('pv');play()};
-    const cp=$('.cat-pick',root);
-    if(matchMedia('(hover:hover)').matches){$$('[data-pv]',cp).forEach(a=>{a.addEventListener('mouseenter',()=>preview(a.dataset.pv));a.addEventListener('focus',()=>preview(a.dataset.pv))});cp.addEventListener('mouseleave',unpreview);cp.addEventListener('focusout',e=>{if(!cp.contains(e.relatedTarget))unpreview()})}
     // spaces: the real artwork previewed in each space, to scale
     const scene=$('#spaceScene',root),list=$('#spaceList',root);
-    const cxa=$('#cxArt',root);if(cxa){const mv=e=>{const r=cxa.getBoundingClientRect();const x=Math.max(4,Math.min(96,(e.clientX-r.left)/r.width*100));cxa.classList.add('drag');cxa.style.setProperty('--x',x+'%')};cxa.addEventListener('pointermove',mv);cxa.addEventListener('pointerdown',mv);cxa.addEventListener('pointerleave',()=>{cxa.classList.remove('drag');cxa.style.removeProperty('--x')})}
+    // categories: auto slider, one card per step, loops seamlessly over a doubled track
+    const sl=$('#catSlider',root);if(sl){const tr=$('.cs-track',sl),n=catOrder.length,dir=IS_EN?-1:1;let ci=0,ct,busy=false;
+      const step=()=>{const c=tr.children[0];return c.getBoundingClientRect().width+parseFloat(getComputedStyle(tr).columnGap||0)};
+      const put=(k,anim)=>{tr.style.transition=anim?'':'none';ci=k;tr.style.transform=`translate3d(${dir*k*step()}px,0,0)`;if(!anim)void tr.offsetWidth};
+      const go=d=>{if(busy)return;if(d>0&&ci>=n)put(ci-n,false);if(d<0&&ci<=0)put(ci+n,false);busy=true;put(ci+d,true);setTimeout(()=>busy=false,650)};
+      tr.addEventListener('transitionend',()=>{if(ci>=n)put(ci-n,false)});
+      const play=()=>{clearInterval(ct);if(REDUCED)return;ct=setInterval(()=>{if(!document.body.contains(sl))return clearInterval(ct);if(!document.hidden)go(1)},3200)};
+      const stop=()=>clearInterval(ct);
+      $$('[data-cs]',root).forEach(b=>b.addEventListener('click',()=>{go(+b.dataset.cs);play()}));
+      sl.addEventListener('mouseenter',stop);sl.addEventListener('mouseleave',play);sl.addEventListener('focusin',stop);sl.addEventListener('focusout',play);
+      let x0=null,moved=false;sl.addEventListener('pointerdown',e=>{x0=e.clientX;moved=false});
+      sl.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){moved=true;go(dx*dir>0?1:-1);play()}});
+      sl.addEventListener('click',e=>{if(moved){e.preventDefault();moved=false}},true);
+      addEventListener('resize',()=>{if(document.body.contains(sl))put(ci,false)});
+      play()}
     const SPACE_LEAD={home:'mx1',office:'an2',cafe:'an3',hotel:'ca1'};
     const showSpace=k=>{const items=PRODUCTS.filter(p=>p.spaces.includes(k)&&p.stock>0).sort((a,b)=>b.pop-a.pop);const hero=SPACE_LEAD[k]&&byId(SPACE_LEAD[k])||items.find(p=>p.mocks)||items[0];const pl=ART.placement(hero,k);const spot=hero.spots?.[k]||[(pl.x-120)/5.6,pl.y/5.6];
-      const draw=()=>{scene.innerHTML=ART.room(hero,k,{gen:1,big:1})+`<a class="hot" href="#/p/${hero.id}" style="left:${spot[0]}%;top:${spot[1]}%;transform:translate(-50%,-50%)" aria-label="${esc(hero.t)}">${icon('plus').replace('<svg','<svg style="width:16px;height:16px"')}</a><a class="scene-cap" href="#/p/${hero.id}"><b>${hero.t}</b><span>${dimsText(hero)}</span></a>`;scene.classList.remove('swap')};
+      const draw=()=>{scene.innerHTML=`<a class="scene-link" href="#/p/${hero.id}?sp=${k}" aria-label="${esc(hero.t)}">${ART.room(hero,k,{gen:1,big:1})}</a><a class="scene-cap" href="#/p/${hero.id}?sp=${k}"><b>${hero.t}</b><span>${dimsText(hero)}</span></a>`;scene.style.setProperty('--fy',Math.max(20,Math.min(60,spot[1]))+'%');scene.classList.remove('swap')};
       if(scene.innerHTML){scene.classList.add('swap');setTimeout(draw,260)}else draw();
-      list.innerHTML=[hero,...items.filter(p=>p!==hero)].slice(0,4).map(p=>`<a class="mini" href="#/p/${p.id}"><div class="art-frame">${ART.svg(p)}</div><div><b>${p.t}</b><span>${CATS[p.cat].t} · ${dimsText(p)}</span></div><span class="pr">${money(p.price)}</span></a>`).join('')+`<a class="btn btn-ghost" href="#/space/${k}" style="margin-top:4px">همه‌ی آثار مناسب ${SPACES[k].t} ${AR}</a>`};
+      list.innerHTML=[hero,...items.filter(p=>p!==hero)].slice(0,4).map(p=>`<a class="mini" href="#/p/${p.id}?sp=${k}"><div class="art-frame">${ART.svg(p)}</div><div><b>${p.t}</b><span>${CATS[p.cat].t} · ${dimsText(p)}</span></div><span class="pr">${money(p.price)}</span></a>`).join('')+`<a class="btn btn-ghost" href="#/space/${k}" style="margin-top:4px">همه‌ی آثار مناسب ${SPACES[k].t} ${AR}</a>`};
     $$('.space-tabs button',root).forEach(b=>b.addEventListener('click',()=>{$$('.space-tabs button',root).forEach(x=>x.setAttribute('aria-selected',x===b));showSpace(b.dataset.space)}));
     showSpace('home');bindRails(root);
   }};
@@ -292,10 +294,11 @@ function catalog({cat,space,q}){
 /* =========================================================
    PRODUCT
    ========================================================= */
-route(/^\/p\/(\w+)$/,(m)=>{
+route(/^\/p\/(\w+)$/,(m,q)=>{
   const p=byId(m[1]);if(!p)return pageNotFound();
   const is3=ART.is3D(p),canFrame=false;
-  let frame='none',space=p.spaces[0];
+  const spq=q&&q.get('sp'),fromSpace=!!(spq&&p.room&&p.spaces.includes(spq)&&(!p.mocks||p.mocks[spq]));
+  let frame='none',space=fromSpace?spq:p.spaces[0];
   const related=PRODUCTS.filter(x=>x.id!==p.id&&(x.cat===p.cat||x.spaces.some(s=>p.spaces.includes(s)))).sort((a,b)=>(b.cat===p.cat)-(a.cat===p.cat)||b.pop-a.pop).slice(0,8);
   const stock=p.stock===0?'<span class="stock out"><span class="dot"></span>ناموجود</span>':p.kind==='original'?'<span class="stock"><span class="dot"></span>تک‌نسخه · آماده‌ی ارسال</span>':p.stock<=3?`<span class="stock low"><span class="dot"></span>فقط ${fa(p.stock)} نسخه باقی‌مانده</span>`:`<span class="stock"><span class="dot"></span>نسخه‌ی محدود · موجود</span>`;
   const on=S.wish.includes(p.id);
@@ -337,6 +340,7 @@ route(/^\/p\/(\w+)$/,(m)=>{
   ${p.stock>0?`<div class="sticky-buy" id="stickyBuy"><div style="flex:1;min-width:0"><b style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.t}</b><span class="price" style="font-size:14px" id="spPrice">${money(p.price)}</span></div><button class="btn btn-buy" data-act="add" data-id="${p.id}" data-frame="none" data-drawer="1" id="addBtn2">${icon('bag')}افزودن</button></div>`:''}`,
   mount(root){
     const gm=$('#gmain',root),seg=$('#spaceSeg',root);let view='art';
+    const startPhoto=fromSpace;
     const setView=(v,sp)=>{view=v;if(sp)space=sp;$$('.view',gm).forEach(x=>x.classList.toggle('on',x.dataset.v===v));
       if(v==='gallery')$('[data-v=gallery]',gm).innerHTML=ART.gallery(p,frame);
       if(v==='photo'&&p.mocks&&p.spaces.length>1){if(sp)$('[data-v=photo]',gm).innerHTML=ART.room(p,space,{big:1});seg.hidden=false;$$('button',seg).forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp===space))}else seg.hidden=true;
@@ -350,6 +354,7 @@ route(/^\/p\/(\w+)$/,(m)=>{
     $$('.optc',root).forEach(b=>b.addEventListener('click',()=>{frame=b.dataset.frame;$$('.optc',root).forEach(x=>x.setAttribute('aria-pressed',x===b));const f=FRAMES.find(x=>x.id===frame);$('#frameName',root).textContent=f.t;
       const pr=money(priceWithFrame(p,frame));$('#pprice',root).innerHTML=pr;$('#spPrice',root)&&($('#spPrice',root).innerHTML=pr);
       $$('#addBtn,#addBtn2',root).forEach(x=>x.dataset.frame=frame);z.innerHTML=ART.matted(p,frame,true);if(view==='room'||view==='gallery')setView(view)}));
+    if(startPhoto)setView('photo',space);
     const sb=$('#stickyBuy',root),ab=$('#addBtn',root);
     if(sb&&ab&&'IntersectionObserver' in window){const o=new IntersectionObserver(([en])=>sb.classList.toggle('on',!en.isIntersecting&&en.boundingClientRect.top<0));o.observe(ab)}
     bindRails(root);
@@ -583,11 +588,21 @@ route(/^\/projects$/,()=>{
       <h1 class="display">هنر در مقیاس پروژه</h1>
       <p class="lead">انتخاب، ساخت اختصاصی و نصب آثار برای هتل، کافه و دفتر کار؛ با یک کارشناس همراه از شروع تا تحویل.</p>
       <div class="pj-acts"><a class="btn" href="#/consult?type=biz">${icon('chat')}درخواست مشاوره‌ی تجاری</a><a class="ax-link" href="#/custom">سفارش اختصاصی ${icon('chevL')}</a></div>
-      <ul class="pj-facts"><li><b>${fa(5)}</b><span>دسته‌ی هنری</span></li><li><b>${fa(24)}<small>ساعت</small></b><span>پاسخ کارشناس</span></li><li><b>${icon('check')}</b><span>نصب در محل</span></li></ul></div>
+      <ul class="pj-facts"><li><b>${fa(Object.keys(CATS).length)}</b><span>دسته‌ی هنری</span></li><li><b>${fa(24)}<small>ساعت</small></b><span>پاسخ کارشناس</span></li><li><b>${icon('check')}</b><span>نصب در محل</span></li></ul></div>
     <div class="pj-media reveal">${ART.room(hero,'hotel',{big:1}).replace('loading="lazy"','loading="eager"')}<a class="ax-chip" href="#/p/${hero.id}"><b>${hero.t}</b><span>${dimsText(hero)}</span></a></div>
   </section>
 
-  <section class="sec-sm">${head('خدمات','از ایده تا نصب','','','v')}<div class="svc reveal">${[['sparkle','کیوریشن هنری','انتخاب مجموعه‌ی آثار متناسب با معماری، نور و هویت برند.'],['brush','تولید اختصاصی','ساخت آثار در ابعاد و رنگ‌های دقیق پروژه.'],['layers','سفارش حجمی','تأمین آثار برای ده‌ها اتاق یا شعبه با کیفیت یکسان.'],['truck','نصب و اجرا','ارسال بیمه‌شده، نصب در محل و تحویل پروژه.']].map(([ic,t,d])=>`<div><span class="ic">${icon(ic)}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div></section>
+  <section class="sec-sm arch-sec"><div class="ax reveal">
+    <div class="ax-body">
+      <span class="eyebrow v"><i></i>معماری و پروژه‌ها</span>
+      <h2 class="ax-h">از کیوریشن تا نصب</h2>
+      <p class="ax-lead">از یک اثر شاخص برای لابی تا مجموعه‌ای کامل برای هتل، کافه یا دفتر کار.</p>
+      <ul class="ax-feats">${[['sparkle','کیوریشن هنری','متناسب با معماری، نور و هویت برند'],['layers','تولید و سفارش حجمی','کیفیت یکسان در همه‌ی فضاها'],['eye','پیش‌نمایش روی رندر','آثار را روی عکس یا رندر پروژه ببینید'],['truck','نصب در محل','ارسال بیمه‌شده و اجرای تخصصی']].map(([ic,t,d])=>`<li><span class="ic">${icon(ic)}</span><span><b>${t}</b><small>${d}</small></span></li>`).join('')}</ul>
+      <div class="ax-cta"><a class="btn" href="#/consult?type=biz">درخواست مشاوره‌ی تجاری</a><a class="ax-link" href="#/custom">سفارش اختصاصی ${icon('chevL')}</a></div>
+    </div>
+    <div class="ax-media">${ART.room(byId('ca3'),'hotel',{big:1})}<a class="ax-chip" href="#/p/ca3"><b>${byId('ca3').t}</b><span>${dimsText(byId('ca3'))}</span></a></div>
+  </div></section>
+
 
   <section class="sec-sm">${head('ایده برای فضا','هر فضا، یک اثر شاخص','')}
     <div class="pj-grid">${PJ.map(x=>{const p=byId(x.p);return `<a class="pj-card reveal" href="#/p/${p.id}"><span class="pj-img">${ART.room(p,x.s,{big:1})}</span><span class="pj-cap"><small>${SPACES[x.s].t}</small><b>${x.t}</b><span>${x.d}</span><em>${p.t} ${icon('chevL')}</em></span></a>`}).join('')}</div></section>
