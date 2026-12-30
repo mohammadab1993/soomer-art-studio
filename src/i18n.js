@@ -5,7 +5,9 @@
    later), the page switches to LTR, and digits/dates use Latin forms.
    Elements marked .cg or [data-keep] (calligraphy, user text) are left as-is.
    ========================================================= */
-const LANG=(()=>{try{return localStorage.getItem('soomer.lang')==='en'?'en':'fa'}catch(e){return 'fa'}})();
+const LANG=(()=>{let q=null;try{q=new URLSearchParams(location.search).get('lang')}catch(e){}
+  if(q==='en'||q==='fa'){try{localStorage.setItem('soomer.lang',q)}catch(e){}return q}
+  try{return localStorage.getItem('soomer.lang')==='en'?'en':'fa'}catch(e){return 'fa'}})();
 const IS_EN=LANG==='en';
 document.documentElement.lang=LANG;document.documentElement.dir=IS_EN?'ltr':'rtl';
 /* theme: saved choice, else the system setting */
@@ -68,5 +70,7 @@ const TR=(()=>{
 const T=s=>TR.str(s);
 function switchLang(){
   try{localStorage.setItem('soomer.lang',IS_EN?'fa':'en');sessionStorage.setItem('soomer.langswitch','1')}catch(e){}
-  (typeof MOTION!=='undefined'&&!REDUCED?MOTION.cover():Promise.resolve()).then(()=>location.reload());
+  const go=()=>{let u=null;try{u=new URL(location.href)}catch(e){}
+    if(u&&u.protocol!=='file:'){if(IS_EN)u.searchParams.delete('lang');else u.searchParams.set('lang','en');location.href=u.toString()}else location.reload()};
+  (typeof MOTION!=='undefined'&&!REDUCED?MOTION.cover():Promise.resolve()).then(go);
 }

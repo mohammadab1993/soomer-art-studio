@@ -173,14 +173,21 @@ const ART = (() => {
   }
   const is3D=p=>!!p.obj;
   /* ---------- real photos ---------- */
-  const ph=(src,cls,st='')=>`<img class="${cls}" src="${src}" alt="" loading="lazy" decoding="async"${st?` style="${st}"`:''}>`;
+  const ph=(src,cls,st='',alt='')=>`<img class="${cls}" src="${src}" alt="${String(alt).replace(/"/g,'&quot;')}" loading="lazy" decoding="async"${st?` style="${st}"`:''}>`;
+  /* descriptive alt text: title, category, size and studio, so works can be found in image search */
+  const nf=n=>typeof fa==='function'?fa(n):n;
+  const tt=x=>typeof IS_EN!=='undefined'&&IS_EN&&typeof T==='function'?T(x):x;
+  const altArt=p=>typeof IS_EN!=='undefined'&&IS_EN
+    ?`${tt(p.t)}${CATS[p.cat]?', '+tt(CATS[p.cat].t):''}${p.w&&p.h?`, ${p.w} × ${p.h} cm`:''}, Art Studio Soomer`
+    :`${p.t}${CATS[p.cat]?'، '+CATS[p.cat].t:''}${p.w&&p.h?'، '+nf(p.w)+' × '+nf(p.h)+' سانتی‌متر':''}، استودیو هنر سومر`;
+  const altRoom=(p,s)=>typeof IS_EN!=='undefined'&&IS_EN?`${tt(p.t)} on a ${SPACES[s]?tt(SPACES[s].t).toLowerCase():''} wall`:`${p.t} روی دیوار ${SPACES[s]?SPACES[s].t:''}`.trim();
   function svg(p,cls='art'){
-    if(p.img)return p.obj?(p.roomS?ph(p.roomS,cls+' ph-cover'):ph(p.imgS,cls+' ph-obj')):ph(p.imgS,cls+' ph-cover');
+    if(p.img)return p.obj?(p.roomS?ph(p.roomS,cls+' ph-cover','',altArt(p)):ph(p.imgS,cls+' ph-obj','',altArt(p))):ph(p.imgS,cls+' ph-cover','',altArt(p));
     const b=build(p);return U(`<svg class="${cls}" viewBox="0 0 ${b.vb[0]} ${b.vb[1]}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${p.t}">${b.inner}</svg>`);
   }
   /* artwork on a mat (gallery presentation) */
   function matted(p,frame,big){
-    if(p.img)return `<div class="ph-mat${p.obj?' obj':''}${p.cut?' cut':''}">${ph(big?p.img:p.imgS,'ph-art')}</div>`;
+    if(p.img)return `<div class="ph-mat${p.obj?' obj':''}${p.cut?' cut':''}">${ph(big?p.img:p.imgS,'ph-art','',altArt(p))}</div>`;
     if(is3D(p))return svg(p);
     const b=build(p),[W,H]=b.vb,pad=Math.max(W,H)*.22,VW=W+pad*2,VH=H+pad*2;const S=Math.max(VW,VH);const ox=(S-W)/2,oy=(S-H)/2;
     const fr=frame&&frame!=='none'?FRAMES.find(f=>f.id===frame):null;const ft=fr?Math.max(W,H)*.035:0;
@@ -189,7 +196,7 @@ const ART = (() => {
   }
   /* close-up detail */
   function detail(p){
-    if(p.img)return `<div class="ph-detail${p.obj?' obj':''}">${ph(p.img,'',`transform:scale(${p.obj?1.7:2.3});transform-origin:${p.obj?'50% 38%':'46% 42%'}`)}</div>`;
+    if(p.img)return `<div class="ph-detail${p.obj?' obj':''}">${ph(p.img,'',`transform:scale(${p.obj?1.7:2.3});transform-origin:${p.obj?'50% 38%':'46% 42%'}`,(typeof IS_EN!=='undefined'&&IS_EN?'Close-up of '+tt(p.t):'نمای نزدیک '+p.t))}</div>`;
     const b=build(p),[W,H]=b.vb;const s=.38;const x=W*(.3),y=H*(.25);
     return U(`<svg class="art" viewBox="${x} ${y} ${W*s} ${W*s}" preserveAspectRatio="xMidYMid slice">${b.inner}</svg>`);
   }
@@ -220,8 +227,8 @@ const ART = (() => {
       <rect x="300" y="388" width="250" height="24" rx="10" fill="#C9B79F"/><rect x="310" y="412" width="12" height="20" fill="#3B302A"/><rect x="528" y="412" width="12" height="20" fill="#3B302A"/><rect x="330" y="372" width="56" height="22" rx="8" fill="#FCCB76"/></g>`;
   }
   function room(p,space='home',opts={}){
-    if(p.mocks){const src=p.mocks[space]||p.room;return ph(opts.big||src!==p.room?src:p.roomS,'art ph-cover')}
-    if(p.room&&!(opts.gen&&!p.obj))return ph(opts.big?p.room:p.roomS,'art ph-cover');
+    if(p.mocks){const src=p.mocks[space]||p.room;return ph(opts.big||src!==p.room?src:p.roomS,'art ph-cover','',altRoom(p,p.mocks[space]?space:p.spaces[0]))}
+    if(p.room&&!(opts.gen&&!p.obj))return ph(opts.big?p.room:p.roomS,'art ph-cover','',altRoom(p,space));
     const key=`${p.id}|${space}|${opts.frame||''}|${opts.big?1:0}`;if(cache.has(key))return U(cache.get(key));
     const rm=ROOM[space]||ROOM.home,pl=placement(p,space),u=('r'+p.id+space+(opts.frame||'')).replace(/\W/g,'');
     let art='';

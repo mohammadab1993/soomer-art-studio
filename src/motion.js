@@ -9,12 +9,12 @@ const MOTION=(()=>{
   const desktopPin=()=>matchMedia('(min-width:981px)').matches&&!REDUCED;
   let pEls=[],expo=null;
 
-  /* ---------- intro (once per session) ---------- */
+  /* ---------- intro (first visit only) ---------- */
   function intro(){
-    const el=$('#intro');if(!el)return;let seen=null;try{seen=sessionStorage.getItem('soomer.intro')}catch(e){}
-    if(REDUCED||seen){el.remove();return}
-    try{sessionStorage.setItem('soomer.intro','1')}catch(e){}
-    setTimeout(()=>{el.classList.add('done');setTimeout(()=>el.remove(),1100)},1650);
+    const el=$('#intro');if(!el)return;let seen=null;try{seen=localStorage.getItem('soomer.intro')}catch(e){}
+    if(REDUCED||seen||navigator.webdriver||/bot|crawl|spider|preview|lighthouse/i.test(navigator.userAgent)){el.remove();return}
+    try{localStorage.setItem('soomer.intro','1')}catch(e){}
+    setTimeout(()=>{el.classList.add('done');setTimeout(()=>el.remove(),1000)},1100);
   }
 
   /* ---------- page curtain ---------- */

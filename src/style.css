@@ -13,7 +13,7 @@
 
   --ok:#2F7A4F; --ok-soft:#DDEFE3; --err:#B3261E; --err-soft:#F9DEDC;
 
-  --f-ui:"Peyda","Vazirmatn Variable","Vazirmatn",Tahoma,sans-serif;
+  --f-ui:"Vazirmatn Variable","Vazirmatn",Tahoma,sans-serif;
   --f-serif:"Markazi Text Variable","Markazi Text","Vazirmatn Variable",serif;
   --f-nast:"Noto Nastaliq Urdu","Markazi Text Variable",serif;
 
@@ -2326,3 +2326,19 @@ html[data-theme=dark] .gold .g-c .g-nav button{background:rgba(242,235,225,.06);
 html[data-theme=dark] .gold .g-c .g-nav button:hover{background:#F2EBE1;color:#1F1A17}
 html[data-theme=dark] .gold .g-c .g-info small{color:rgba(242,235,225,.6)}
 html[data-theme=dark] .gold .g-c .g-prog{background:rgba(242,235,225,.1)}
+
+/* v18 — audit fixes */
+.hero h1{color:var(--ink)}
+.gold .g-c .g-info small{color:rgba(42,33,27,.82);font-weight:600}
+html[data-theme=dark] .gold .g-c .g-info small{color:rgba(242,235,225,.72)}
+.tg-fab{background:#1F1A17;color:#FCCB76;box-shadow:0 14px 30px -12px rgba(31,26,23,.55);transition:opacity .3s var(--ease),translate .35s var(--ease),transform .3s var(--ease),background .2s,box-shadow .25s,gap .3s}
+.tg-fab span{color:#FBF8F3}
+.tg-fab:hover{background:var(--violet-ink,#4A3FC0);color:#fff}
+html[data-theme=dark] .tg-fab{background:#FCCB76;color:#1F1A17}
+html[data-theme=dark] .tg-fab span{color:#1F1A17}
+body.fab-off .tg-fab{opacity:0;pointer-events:none;translate:0 16px}
+
+.home-about .ha-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:var(--f7);align-items:start}
+.ha-copy p{color:var(--ink-2);font-size:16px;line-height:2;margin:var(--f4) 0 var(--f5);max-width:34em}
+.ha-faq{margin:0}
+@media (max-width:980px){.home-about .ha-grid{grid-template-columns:1fr;gap:var(--f5)}}

@@ -223,10 +223,25 @@ let current='',booted=false;
 /* Navigation works even where the host blocks hash changes (sandboxed previews):
    if setting location.hash has no effect, the route is kept in memory and rendered directly. */
 let vHash=null;
-function nav(h){if(!h.startsWith('#'))h='#'+h;const prev=location.hash;try{location.hash=h}catch(e){}
+/* Real URLs (/shop, /p/mx1) on the web; #/ routes only where the page is opened from disk or history is unavailable. */
+const PATH_MODE=(()=>{try{return location.protocol!=='file:'&&!!history.pushState&&document.querySelector('base[href="/"]')!==null}catch(e){return false}})();
+const toPath=h=>{h=String(h||'');if(h.startsWith('#'))h=h.slice(1);return h.startsWith('/')?h:'/'+h};
+function nav(h,replace){
+  if(PATH_MODE){const u=toPath(h);try{history[replace?'replaceState':'pushState']({},'',u)}catch(e){location.href=u;return}vHash=null;render();return}
+  if(!h.startsWith('#'))h='#'+h;const prev=location.hash;try{location.hash=h}catch(e){}
   if(location.hash!==h){vHash=h;render()}else if(prev===h){vHash=null;render()}}
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank'||e.metaKey||e.ctrlKey||e.shiftKey||e.defaultPrevented)return;const h=a.getAttribute('href');if(h==='#app'||h==='#')return;e.preventDefault();nav(h)});
-function parseHash(){const h=(vHash||location.hash).slice(1)||'/';const [path,qs]=h.split('?');return {path:path||'/',q:new URLSearchParams(qs||'')}}
+/* in path mode, every #/ link in templates becomes a crawlable /path link */
+function fixLinks(root){if(!PATH_MODE||!root)return;(root.matches&&root.matches('a[href^="#/"]')?[root]:[]).concat([...(root.querySelectorAll?root.querySelectorAll('a[href^="#/"]'):[])]).forEach(a=>a.setAttribute('href',toPath(a.getAttribute('href'))))}
+if(PATH_MODE)new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>n.nodeType===1&&fixLinks(n)))).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return;
+  const a=e.target.closest&&e.target.closest('a[href]');if(!a||a.target==='_blank'||a.hasAttribute('download'))return;const h=a.getAttribute('href');
+  if(h==='#app'){e.preventDefault();const m=$('#app');m&&(m.setAttribute('tabindex','-1'),m.focus());return}
+  if(h==='#')return;
+  if(h.startsWith('#')){e.preventDefault();nav(h);return}
+  if(PATH_MODE&&h.startsWith('/')&&!h.startsWith('//')&&!/^\/(admin|data|img|uploads)(\/|$)/.test(h)&&!/\.[a-z0-9]{2,5}(\?|$)/i.test(h.split('#')[0])){e.preventDefault();nav(h)}});
+function parseHash(){
+  if(PATH_MODE&&!vHash){let path=decodeURI(location.pathname).replace(/\/+$/,'')||'/';return {path,q:new URLSearchParams(location.search)}}
+  const h=(vHash||location.hash).slice(1)||'/';const [path,qs]=h.split('?');return {path:path||'/',q:new URLSearchParams(qs||'')}}
 async function render(){
   const {path,q}=parseHash();const app=$('#app');
   let page=null;for(const [re,fn] of ROUTES){const m=path.match(re);if(m){page=fn(m,q);break}}
@@ -234,7 +249,7 @@ async function render(){
   const samePath=current===path;current=path;
   closeLayers();$$('.has-mega.open').forEach(x=>x.classList.remove('open'));
   const animate=!samePath&&booted&&!REDUCED;booted=true;
-  const swap=()=>{app.innerHTML=page.html;TR.node(app);document.title=T((page.title?page.title+' | ':'')+'استودیو هنر سومر');
+  const swap=()=>{app.innerHTML=page.html;TR.node(app);document.title=(page.title?T(page.title)+' | ':'')+T('استودیو هنر سومر');
     if(!samePath)window.scrollTo({top:0,behavior:'instant'});
     page.mount&&page.mount(app,q);MOTION.mount(app);observe(app);updateCounts();markImgs(app)};
   if(animate&&document.startViewTransition){try{document.startViewTransition(swap)}catch(e){swap()}}
@@ -243,7 +258,7 @@ async function render(){
   $$('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===navKey));
   const b=path==='/'?'home':(path.startsWith('/c/')||path==='/shop'||path.startsWith('/p/')||path.startsWith('/space'))?'shop':path==='/custom'?'custom':(path==='/cart'||path==='/checkout')?'cart':path==='/wishlist'?'wishlist':'';
   $$('[data-bnav]').forEach(a=>a.classList.toggle('on',a.dataset.bnav===b));
-  moveInd();
+  moveInd();document.dispatchEvent(new Event('soomer:render'));
 }
 
 /* ---------- images: fade in once decoded (shimmer until then) ---------- */
@@ -290,16 +305,22 @@ function bindGlobal(){
   const hm=$('.has-mega');let ht;hm.addEventListener('mouseenter',()=>{clearTimeout(ht);if(matchMedia('(hover:hover)').matches)hm.classList.add('open')});hm.addEventListener('mouseleave',()=>{ht=setTimeout(()=>hm.classList.remove('open'),180)});
   // lazy room previews on product cards
   document.addEventListener('pointerover',e=>{const c=e.target.closest('.pcard');c&&fillRoom(c)});
-  addEventListener('hashchange',()=>{vHash=null;render()});
+  addEventListener('hashchange',()=>{if(PATH_MODE&&location.hash.startsWith('#/')){nav(location.hash,true);return}vHash=null;render()});
+  addEventListener('popstate',()=>{if(PATH_MODE){vHash=null;render()}});
 }
 function fillRoom(card){const v=card.querySelector('.v-room');if(v&&!v.dataset.done){const p=byId(card.dataset.id);v.innerHTML=ART.room(p,card.dataset.space||p.spaces[0]);v.dataset.done=1}}
 
 function boot(){
+  if(PATH_MODE&&location.hash.startsWith('#/'))try{history.replaceState({},'',toPath(location.hash))}catch(e){}
+  document.getElementById('ssr')?.remove();
   document.body.classList.add('grain');
   document.body.insertAdjacentHTML('afterbegin',shell());TR.start();
   let sw=null;try{sw=sessionStorage.getItem('soomer.langswitch');sessionStorage.removeItem('soomer.langswitch')}catch(e){}
   if(sw){const c=$('#curtain');c.style.transition='none';c.classList.add('in');void c.offsetWidth;c.style.transition='';$('#intro')?.remove();setTimeout(()=>MOTION.uncover(),450)}
   bindGlobal();updateCounts();MOTION.boot();render();
+  // the floating Telegram button steps aside over the gallery and the footer, which have their own contact links
+  if('IntersectionObserver' in window){const seen=new Set();const fio=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));document.body.classList.toggle('fab-off',seen.size>0)},{rootMargin:'0px 0px -12% 0px'});
+    const watch=()=>{seen.clear();fio.disconnect();$$('.ftr,footer,.expo').forEach(el=>fio.observe(el));document.body.classList.remove('fab-off')};watch();addEventListener('popstate',()=>setTimeout(watch,60));document.addEventListener('soomer:render',watch)}
 }
 
 /* horizontal rail with edge fades + arrow buttons that only show when there is more to scroll */

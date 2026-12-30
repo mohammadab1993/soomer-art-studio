@@ -251,7 +251,7 @@ async function viewProduct(v,id){
   <aside><div class="card"><h2>تصویر اصلی</h2><p class="sub">عکس روبه‌روی اثر، بدون قاب اضافه. حداکثر ۱۲ مگابایت.</p>
       <div id="mainImg">${dropZone('img',P.img,'افزودن تصویر اثر')}</div>
       <div style="margin-top:16px;display:flex;flex-direction:column;gap:13px"><label class="switch"><input type="checkbox" id="vis" ${P.hidden?'':'checked'}><i></i>نمایش در سایت</label></div></div>
-    ${!isNew?`<div class="card"><h2>پیش‌نمایش</h2><p class="sub">صفحه‌ی همین اثر در سایت.</p><a class="btn ghost block" href="${SITE}#/p/${encodeURIComponent(P.id)}" target="_blank" rel="noopener">${ic('ext')}باز کردن صفحه‌ی اثر</a></div>`:''}
+    ${!isNew?`<div class="card"><h2>پیش‌نمایش</h2><p class="sub">صفحه‌ی همین اثر در سایت.</p><a class="btn ghost block" href="${SITE}p/${encodeURIComponent(P.id)}" target="_blank" rel="noopener">${ic('ext')}باز کردن صفحه‌ی اثر</a></div>`:''}
   </aside></form>`;
   const pf=$('#pf');
   const segSet=(k,val)=>$$(`[data-seg="${k}"] button`,pf).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(val||'')));

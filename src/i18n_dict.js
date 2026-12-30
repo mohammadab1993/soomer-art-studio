@@ -1427,4 +1427,8 @@ const I18N_EN={
 "کدام سبک را دوست دارید؟": "Which style do you like?",
 "چیدمان بر اساس محیط": "Styling by space",
 "برای کدام محیط، چه اثری مناسب است؟": "Which piece suits which space?",
+"هنر دست‌ساز، از استودیو تا دیوار شما": "Handmade art, from our studio to your wall",
+"استودیو هنر سومر آثار هنری دست‌ساز برای خانه، دفتر کار، کافه و هتل می‌سازد: تابلو نقاشی آبستره و منظره، تابلو کالیگرافی و نقاشی‌خط، نقش‌برجسته‌ی دیواری، میکس مدیا و مجسمه. می‌توانید تابلوی دکوراتیو آماده را از فروشگاه بخرید، اثری با ابعاد و رنگ دلخواه سفارش دهید یا با مشاوره‌ی رایگان، اثر مناسب فضای خود را انتخاب کنید.": "Art Studio Soomer makes handmade art for homes, offices, cafés and hotels: abstract and landscape paintings, calligraphy and calligraffiti, wall reliefs, mixed media and sculpture. Buy a ready decorative piece from the shop, commission a work in your own size and colours, or choose the right piece for your space with a free consultation.",
+"درباره‌ی سومر": "About Soomer",
+"همه‌ی پرسش‌ها": "All questions",
 };

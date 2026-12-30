@@ -68,7 +68,7 @@ function expoHTML(ids){
   const item=(p,i)=>{const is3=ART.is3D(p),f=.8,ar='320/380';
     const lab=`<figcaption class="label"><span class="no">${fa(String(i+1).padStart(2,'0'))}</span><b>${p.t}</b><span>${p.tech}</span><span>${dimsText(p)}</span><span class="pl"><span class="price">${money(p.price)}</span>${p.stock>0?`<button data-act="add" data-id="${p.id}" aria-label="افزودن ${esc(p.t)} به سبد">${icon('bag')}</button>`:''}</span></figcaption>`;
     return is3?`<figure class="exhibit obj" style="--w:${p.w};--h:${r1(p.h/f)}"><div class="spot" aria-hidden="true"></div><a class="ex-art" href="#/p/${p.id}" style="aspect-ratio:${ar}" aria-label="${esc(p.t)}">${ART.object(p)}</a><div class="plinth">${lab}</div></figure>`
-      :`<figure class="exhibit" style="--w:${p.w};--h:${p.h}"><div class="spot" aria-hidden="true"></div><a class="ex-art" href="#/p/${p.id}" aria-label="${esc(p.t)}">${p.img?`<img class="art" src="${p.img}" alt="" loading="lazy" decoding="async">`:ART.svg(p)}</a>${lab}</figure>`};
+      :`<figure class="exhibit" style="--w:${p.w};--h:${p.h}"><div class="spot" aria-hidden="true"></div><a class="ex-art" href="#/p/${p.id}" aria-label="${esc(p.t)}">${p.img?`<img class="art" src="${p.imgS||p.img}"${p.imgS?` srcset="${p.imgS} 600w, ${p.img} 1400w" sizes="(max-width:760px) 70vw, 32vw"`:''} alt="${esc(p.t)}" loading="eager" fetchpriority="low" decoding="async">`:ART.svg(p)}</a>${lab}</figure>`};
   return `<section class="expo" id="expo" aria-label="نمایشگاه آثار منتخب"><div class="expo-pin">
     <div class="expo-head"><div class="wrap"><div><span class="eyebrow light"><i></i>نمایشگاه سومر</span><h2>آثار منتخب این فصل</h2></div><p>آثار با ابعاد واقعی، کنار هم؛ اسکرول کنید و در گالری قدم بزنید.</p></div></div>
     <div class="expo-wall"><div class="expo-track" id="expoTrack">${ps.map(item).join('')}<a class="exhibit end" href="#/shop"><span>همه‌ی آثار</span><b>${fa(PRODUCTS.length)} اثر در فروشگاه</b>${icon('arrow')}</a></div></div>
@@ -92,7 +92,6 @@ route(/^\/$/,()=>{
       <span class="eyebrow"><i></i>استودیو هنر سومر</span>
       <h1 class="display"><span>از روح هنر</span><span>تا <em>جان فضا</em></span></h1>
       <p class="lead">هنر دست‌ساز برای حال‌وهوای خانه و محل کارتان.</p>
-      <div class="hero-alt"><a class="link link-violet" href="#/custom">سفارش اثر اختصاصی ${icon('arrow')}</a><a class="link link-yellow" href="#/consult">مشاوره‌ی رایگان انتخاب ${icon('arrow')}</a></div>
     </div>
     <div class="hero-stage gold" aria-roledescription="carousel" aria-label="آثار منتخب">
       <div class="g-a">${slides.map((s,i)=>`<div class="hero-slide${i===0?' on':''}">${i?ART.room(s.p,s.p.spaces[0],{big:1}):ART.room(s.p,s.p.spaces[0],{big:1}).replace('loading="lazy"','loading="eager" fetchpriority="high"')}</div>`).join('')}</div>
@@ -134,7 +133,16 @@ route(/^\/$/,()=>{
     <ol class="ax-feats cx5-steps">${[['chat','درخواست','ابعاد، رنگ و عکس فضا را بفرستید'],['pen','طرح اولیه','طرح و قیمت را برای تأیید می‌فرستیم'],['hand','ساخت','اثر با دست در استودیو ساخته می‌شود'],['truck','نصب','بسته‌بندی هنری و ارسال بیمه‌شده']].map(([ic,t,d],i)=>`<li><span class="ic">${icon(ic)}</span><span><b><em>${fa(i+1)}</em>${t}</b><small>${d}</small></span></li>`).join('')}</ol>
   </div></div></section>
 
-  ${expoHTML(['an2','ca3','ab1','mx2','an3','ca2','sc2','ab3','mx3','ca1','an1','mx1'])}`,
+  ${expoHTML(['an2','ca3','ab1','mx2','an3','ca2','sc2','ab3','mx3','ca1','an1','mx1'])}
+  <section class="sec home-about"><div class="wrap ha-grid">
+    <div class="ha-copy reveal">
+      <span class="eyebrow"><i></i>درباره‌ی سومر</span>
+      <h2 class="h2">هنر دست‌ساز، از استودیو تا دیوار شما</h2>
+      <p>${HOME_ABOUT}</p>
+      <a class="link" href="#/faq">همه‌ی پرسش‌ها ${icon('arrow')}</a>
+    </div>
+    <div class="faq ha-faq reveal">${acc(HOME_FAQ.map(i=>FAQ[i]),true)}</div>
+  </div></section>`,
   mount(root){
     // hero: golden-rectangle slider
     const st=$('.hero-stage',root),A=$$('.g-a .hero-slide',root),B=$$('.g-b .hero-slide',root),tag=$('#heroTag',root),idx=$('#hIdx',root);let i=0,tm;
