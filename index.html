@@ -5003,7 +5003,6 @@ route(/^\/$/,()=>{
     <div class="hero-stage gold" aria-roledescription="carousel" aria-label="آثار منتخب">
       <div class="g-a">${slides.map((s,i)=>`<div class="hero-slide${i===0?' on':''}">${i?ART.room(s.p,s.p.spaces[0],{big:1}):ART.room(s.p,s.p.spaces[0],{big:1}).replace('loading="lazy"','loading="eager" fetchpriority="high"')}</div>`).join('')}</div>
       <div class="g-b">${slides.map((s,i)=>`<div class="hero-slide${i===0?' on':''}">${i?ART.matted(s.p,null,true):ART.matted(s.p,null,true).replace('loading="lazy"','loading="eager"')}</div>`).join('')}</div>
-      <svg class="spiral" viewBox="0 0 1618 1000" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 1000A1000 1000 0 0 1 1000 0A618 618 0 0 1 1618 618A382 382 0 0 1 1236 1000A236 236 0 0 1 1000 764A146 146 0 0 1 1146 618A90 90 0 0 1 1236 708A56 56 0 0 1 1180 764A34 34 0 0 1 1146 730"/></svg>
       <div class="g-c">
         <div class="g-top"><span class="g-count"><b id="hIdx">${fa('01')}</b><span>/ ${fa('0'+slides.length)}</span></span>
           <span class="g-nav"><button type="button" data-h="-1" aria-label="اثر قبلی">${icon('chevR')}</button><button type="button" data-h="1" aria-label="اثر بعدی">${icon('chevL')}</button></span></div>
